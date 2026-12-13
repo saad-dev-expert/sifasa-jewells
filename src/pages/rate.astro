@@ -1,0 +1,102 @@
+---
+import { MessageCircle, Clock, AlertCircle } from 'lucide-astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GoldDivider from '../components/GoldDivider.astro';
+import { siteConfig, rates, hasLiveRates, getRateEnquiryUrl } from '../utils/site';
+
+const showLive = hasLiveRates();
+const rateWaUrl = getRateEnquiryUrl();
+---
+
+<BaseLayout
+  title="Gold & Silver Rate"
+  description={`Check daily gold and silver bullion rates or enquire live on WhatsApp with ${siteConfig.brandName}.`}
+>
+  <section class="bg-emerald-royal text-crisp-white py-16 sm:py-20 border-b border-gold-antique/30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+      <p class="text-xs uppercase tracking-[0.24em] text-gold-antique">Daily Bullion Desk</p>
+      <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-medium tracking-wide text-gold-champagne">
+        Gold &amp; Silver Rate
+      </h1>
+      <GoldDivider className="mt-6" />
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-24 bg-ivory-silk">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6">
+      <div class="bg-crisp-white border border-gold-antique/45 rounded-sm p-6 sm:p-10 shadow-xs">
+        {showLive ? (
+          <div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-gold-antique/25">
+              <h2 class="font-serif text-2xl sm:text-3xl text-emerald-royal font-semibold">
+                Today's Indicative Rates
+              </h2>
+              {rates.lastUpdated && (
+                <span class="inline-flex items-center gap-1.5 text-xs text-ink-dark/70">
+                  <Clock class="w-3.5 h-3.5 text-gold-antique" />
+                  <span>Updated: {rates.lastUpdated}</span>
+                </span>
+              )}
+            </div>
+
+            <div class="mt-6 overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-gold-antique/30 text-xs uppercase tracking-[0.15em] text-ink-dark/70">
+                    <th class="py-3 pr-4">Metal &amp; Purity</th>
+                    <th class="py-3 text-right">Rate</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gold-antique/20 text-base">
+                  <tr>
+                    <td class="py-4 pr-4 font-medium text-emerald-royal">24K Pure Gold</td>
+                    <td class="py-4 text-right font-semibold">{rates.gold24k || 'Ask on WhatsApp'}</td>
+                  </tr>
+                  <tr>
+                    <td class="py-4 pr-4 font-medium text-emerald-royal">22K Jewellery Gold</td>
+                    <td class="py-4 text-right font-semibold">{rates.gold22k || 'Ask on WhatsApp'}</td>
+                  </tr>
+                  <tr>
+                    <td class="py-4 pr-4 font-medium text-emerald-royal">Silver</td>
+                    <td class="py-4 text-right font-semibold">{rates.silver || 'Ask on WhatsApp'}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ) : (
+          <div class="text-center py-6 space-y-4">
+            <p class="text-xs uppercase tracking-[0.2em] text-gold-antique font-semibold">
+              Live Rate Desk
+            </p>
+            <h2 class="font-serif text-3xl text-emerald-royal font-medium">
+              Aaj ke rate ke liye WhatsApp karein
+            </h2>
+            <p class="text-sm text-ink-dark/75 max-w-md mx-auto leading-relaxed">
+              Bullion rates update throughout the day. Message {siteConfig.ownerName} directly on WhatsApp for the exact current rate before placing an order.
+            </p>
+          </div>
+        )}
+
+        <div class="mt-8 pt-6 border-t border-gold-antique/25 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p class="text-xs text-ink-dark/70 flex items-start gap-2 max-w-md">
+            <AlertCircle class="w-4 h-4 text-gold-antique shrink-0 mt-0.5" />
+            <span>
+              Making charges, stone charges, and applicable taxes vary by design. Please confirm final pricing with {siteConfig.ownerName}.
+            </span>
+          </p>
+
+          <a
+            href={rateWaUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gold-antique hover:bg-gold-champagne text-obsidian font-semibold text-xs uppercase tracking-[0.15em] px-6 py-3.5 rounded-sm transition-colors shrink-0"
+          >
+            <MessageCircle class="w-4 h-4" />
+            <span data-i18n="rate_cta">Aaj ka rate WhatsApp par paayein</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

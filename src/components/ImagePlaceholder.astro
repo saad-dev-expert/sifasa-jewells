@@ -1,0 +1,43 @@
+---
+import { Image as ImageIcon } from 'lucide-astro';
+
+interface Props {
+  label: string;
+  aspect?: '16/9' | '4/5' | '4/3' | '1/1';
+  variant?: 'dark' | 'light' | 'emerald';
+  className?: string;
+}
+
+const {
+  label,
+  aspect = '4/5',
+  variant = 'dark',
+  className = '',
+} = Astro.props;
+
+const aspectClass = {
+  '16/9': 'aspect-video',
+  '4/5': 'aspect-[4/5]',
+  '4/3': 'aspect-[4/3]',
+  '1/1': 'aspect-square',
+}[aspect];
+
+const bgClass = {
+  dark: 'bg-obsidian text-sand-muted border-gold-antique/35',
+  emerald: 'bg-emerald-royal text-sand-muted border-gold-antique/40',
+  light: 'bg-ivory-silk text-ink-dark/75 border-gold-antique/45',
+}[variant];
+---
+
+<div
+  class={`relative w-full ${aspectClass} ${bgClass} border rounded-sm overflow-hidden flex flex-col items-center justify-center p-6 text-center luxury-corner-frame ${className}`}
+>
+  <div
+    class="w-11 h-11 rounded-full border border-gold-antique/40 flex items-center justify-center mb-3 text-gold-antique/80"
+  >
+    <ImageIcon class="w-5 h-5" />
+  </div>
+  <p class="text-xs sm:text-sm tracking-[0.14em] uppercase font-sans leading-relaxed max-w-[26ch]">
+    {label}
+  </p>
+</div>

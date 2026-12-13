@@ -1,0 +1,22 @@
+{
+  "brandName": "Sifasa Jewells",
+  "ownerName": "Zariyaab",
+  "phone": "8829970344",
+  "whatsappNumber": "918829970344",
+  "tagline": "",
+  "address": "",
+  "timings": "",
+  "instagramUrl": "",
+  "facebookUrl": "",
+  "youtubeUrl": "",
+  "mapEmbedUrl": "",
+  "email": "",
+  "featureFlags": {
+    "showRates": false,
+    "showOffers": false,
+    "showReviews": false,
+    "showInstagram": false,
+    "showEMI": false,
+    "show360": false
+  }
+}

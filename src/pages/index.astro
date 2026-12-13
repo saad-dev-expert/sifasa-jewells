@@ -1,0 +1,360 @@
+---
+import { Sparkles, UserCheck, Gem, MessageCircle, ArrowRight } from 'lucide-astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GoldDivider from '../components/GoldDivider.astro';
+import ImagePlaceholder from '../components/ImagePlaceholder.astro';
+import AppointmentForm from '../components/AppointmentForm.astro';
+import {
+  siteConfig,
+  rates,
+  products,
+  COLLECTIONS,
+  hasLiveRates,
+  getRateEnquiryUrl,
+  getAppointmentUrl,
+} from '../utils/site';
+
+const showLive = hasLiveRates();
+const rateWaUrl = getRateEnquiryUrl();
+const bridalWaUrl = getAppointmentUrl('Guest', 'Preferred Date');
+---
+
+<BaseLayout title="Home" bodyClass="bg-ivory-silk text-ink-dark">
+  <!-- 1. Full-Width Deep Emerald Hero -->
+  <section class="relative bg-emerald-royal text-crisp-white overflow-hidden">
+    <!-- Subtle Gold Mandala / Filigree Watermark SVG -->
+    <svg
+      class="pointer-events-none absolute -top-24 -right-24 w-[520px] h-[520px] text-gold-antique opacity-[0.07]"
+      viewBox="0 0 200 200"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle cx="100" cy="100" r="90" stroke="currentColor" stroke-width="0.6" />
+      <circle cx="100" cy="100" r="70" stroke="currentColor" stroke-width="0.5" stroke-dasharray="3 3" />
+      <circle cx="100" cy="100" r="50" stroke="currentColor" stroke-width="0.6" />
+      <polygon points="100,12 122,78 188,100 122,122 100,188 78,122 12,100 78,78" stroke="currentColor" stroke-width="0.5" />
+      <polygon points="100,28 116,84 172,100 116,116 100,172 84,116 28,100 84,84" stroke="currentColor" stroke-width="0.4" />
+    </svg>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+          <p class="text-xs uppercase tracking-[0.26em] text-gold-champagne font-medium">
+            {siteConfig.brandName}
+          </p>
+
+          <h1
+            class="font-serif text-4xl sm:text-5xl lg:text-6xl font-medium tracking-[0.06em] uppercase leading-[1.08] text-crisp-white"
+            data-i18n="hero_title"
+          >
+            TIMELESS ELEGANCE
+          </h1>
+
+          {siteConfig.tagline ? (
+            <p class="text-base sm:text-lg text-sand-muted max-w-xl mx-auto lg:mx-0 leading-relaxed">
+              {siteConfig.tagline}
+            </p>
+          ) : (
+            <p
+              class="text-base sm:text-lg text-sand-muted max-w-xl mx-auto lg:mx-0 leading-relaxed"
+              data-i18n="hero_subtitle"
+            >
+              Curated Fine Jewellery &amp; Bespoke Bridal Couture
+            </p>
+          )}
+
+          <div class="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+            <a
+              href="/collections"
+              data-i18n="btn_explore_collections"
+              class="w-full sm:w-auto inline-flex items-center justify-center bg-gold-antique hover:bg-gold-champagne text-obsidian font-semibold text-xs uppercase tracking-[0.18em] px-7 py-3.5 rounded-sm transition-colors"
+            >
+              EXPLORE COLLECTIONS
+            </a>
+            <a
+              href="/visit-us"
+              data-i18n="btn_book_viewing"
+              class="w-full sm:w-auto inline-flex items-center justify-center border border-gold-antique/70 hover:border-gold-champagne text-gold-champagne hover:bg-gold-antique/10 text-xs uppercase tracking-[0.18em] px-7 py-3.5 rounded-sm transition-colors"
+            >
+              BOOK PRIVATE VIEWING
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <ImagePlaceholder
+            label="[Image: Sifasa Jewells Signature Showcase — Owner Photo Pending]"
+            aspect="16/9"
+            variant="dark"
+          />
+        </div>
+      </div>
+
+      <GoldDivider className="mt-14 mb-2" />
+    </div>
+  </section>
+
+  <!-- 2. Curated Collections on Warm Silk Ivory -->
+  <section class="py-16 sm:py-24 bg-ivory-silk">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12 sm:mb-16 reveal-up">
+        <h2
+          class="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium uppercase tracking-[0.06em] text-emerald-royal"
+          data-i18n="section_curated"
+        >
+          CURATED COLLECTIONS
+        </h2>
+        <p class="mt-3 text-sm sm:text-base text-ink-dark/75" data-i18n="section_curated_sub">
+          Discover artistry crafted for life's most cherished milestones
+        </p>
+        <GoldDivider className="mt-6" />
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+        {COLLECTIONS.map((col) => (
+          <a
+            href={`/collections/${col.slug}`}
+            class="group bg-crisp-white border border-gold-antique/35 hover:border-gold-antique rounded-sm overflow-hidden transition-all duration-300 hover:-translate-y-1 shadow-xs reveal-up flex flex-col justify-between"
+          >
+            <div>
+              <ImagePlaceholder
+                label={col.placeholderLabel}
+                aspect="4/5"
+                variant={col.slug === 'diamond' ? 'dark' : col.slug === 'bridal' ? 'emerald' : 'light'}
+                className="border-0 border-b border-gold-antique/25 rounded-none"
+              />
+              <div class="p-6">
+                <p class="text-[11px] uppercase tracking-[0.18em] text-gold-antique font-medium">
+                  {col.tagline}
+                </p>
+                <h3 class="mt-1.5 font-serif text-2xl font-semibold text-emerald-royal group-hover:text-gold-antique transition-colors">
+                  {col.name}
+                </h3>
+                <p class="mt-2 text-sm text-ink-dark/75 leading-relaxed">
+                  {col.description}
+                </p>
+              </div>
+            </div>
+            <div class="px-6 pb-6 pt-2 flex items-center justify-between text-xs uppercase tracking-[0.16em] font-semibold text-emerald-royal group-hover:text-gold-antique transition-colors">
+              <span data-i18n="btn_explore_collection">Explore Collection →</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Dark "The Bridal Couture" Highlight Section -->
+  <section class="bg-obsidian text-crisp-white py-16 sm:py-24 border-y border-gold-antique/25">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        <div class="lg:col-span-5 reveal-up">
+          <ImagePlaceholder
+            label="[Image: Bridal Couture Ensemble — Owner Photo Pending]"
+            aspect="4/5"
+            variant="dark"
+          />
+        </div>
+        <div class="lg:col-span-7 space-y-6 reveal-up">
+          <p class="text-xs uppercase tracking-[0.24em] text-gold-antique font-medium">
+            Bespoke Wedding Trousseau
+          </p>
+          <h2
+            class="font-serif text-3xl sm:text-5xl font-medium text-gold-champagne leading-tight"
+            data-i18n="section_bridal_title"
+          >
+            The Bridal Couture
+          </h2>
+          <p class="text-base text-sand-muted leading-relaxed max-w-xl" data-i18n="section_bridal_sub">
+            Bespoke bridal ensembles curated in private consultation with {siteConfig.ownerName}.
+          </p>
+          <p class="text-sm text-crisp-white/80 leading-relaxed max-w-xl">
+            Every bridal suite is thoughtfully selected to harmonize with your wedding attire, ceremony lighting, and personal heirloom preferences.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-4">
+            <a
+              href="/visit-us"
+              data-i18n="btn_book_appointment"
+              class="inline-flex items-center gap-2 bg-gold-antique hover:bg-gold-champagne text-obsidian font-semibold text-xs uppercase tracking-[0.16em] px-6 py-3.5 rounded-sm transition-colors"
+            >
+              Book a Private Appointment
+            </a>
+            <a
+              href="/collections/bridal"
+              class="inline-flex items-center gap-2 border border-gold-antique/50 hover:border-gold-champagne text-gold-champagne text-xs uppercase tracking-[0.16em] px-6 py-3.5 rounded-sm transition-colors"
+            >
+              <span>View Bridal Pieces</span>
+              <ArrowRight class="w-4 h-4" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Live Gold & Silver Rate Strip -->
+  <section class="bg-emerald-royal text-crisp-white py-10 border-b border-gold-antique/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.22em] text-gold-antique">Daily Bullion Desk</p>
+        <h2 class="font-serif text-2xl sm:text-3xl text-gold-champagne mt-1">
+          Today's Gold &amp; Silver Rates
+        </h2>
+        {showLive ? (
+          <div class="mt-2 flex flex-wrap items-center justify-center md:justify-start gap-5 text-sm">
+            {rates.gold24k && <span>24K Gold: <strong class="text-gold-champagne">{rates.gold24k}</strong></span>}
+            {rates.gold22k && <span>22K Gold: <strong class="text-gold-champagne">{rates.gold22k}</strong></span>}
+            {rates.silver && <span>Silver: <strong class="text-gold-champagne">{rates.silver}</strong></span>}
+          </div>
+        ) : (
+          <p class="mt-1.5 text-sm text-sand-muted">
+            Aaj ke rate ke liye WhatsApp karein — live rates shared directly by {siteConfig.ownerName}.
+          </p>
+        )}
+      </div>
+
+      <a
+        href={showLive ? '/rate' : rateWaUrl}
+        target={showLive ? undefined : '_blank'}
+        rel={showLive ? undefined : 'noopener noreferrer'}
+        class="inline-flex items-center gap-2 bg-gold-antique hover:bg-gold-champagne text-obsidian font-semibold text-xs uppercase tracking-[0.16em] px-6 py-3.5 rounded-sm transition-colors shrink-0"
+      >
+        <MessageCircle class="w-4 h-4" />
+        <span data-i18n="rate_cta">Aaj ka rate WhatsApp par paayein</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 5. Why Sifasa Jewells (Safe, Non-Fabricated Luxury Pillars) -->
+  <section class="py-16 sm:py-24 bg-ivory-silk">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12 reveal-up">
+        <h2
+          class="font-serif text-3xl sm:text-4xl font-medium uppercase tracking-[0.06em] text-emerald-royal"
+          data-i18n="section_why_title"
+        >
+          Why Sifasa Jewells
+        </h2>
+        <GoldDivider className="mt-5" />
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+        <div class="bg-crisp-white border border-gold-antique/35 rounded-sm p-8 text-center space-y-3 reveal-up">
+          <div class="w-12 h-12 mx-auto rounded-full bg-emerald-royal/5 border border-gold-antique/40 flex items-center justify-center text-gold-antique">
+            <Gem class="w-5 h-5" />
+          </div>
+          <h3 class="font-serif text-2xl text-emerald-royal font-semibold">Curated Designs</h3>
+          <p class="text-sm text-ink-dark/75 leading-relaxed">
+            Every piece across our gold, diamond, kundan-polki, and silver collections is handpicked for proportion, finish, and lasting grace.
+          </p>
+        </div>
+
+        <div class="bg-crisp-white border border-gold-antique/35 rounded-sm p-8 text-center space-y-3 reveal-up">
+          <div class="w-12 h-12 mx-auto rounded-full bg-emerald-royal/5 border border-gold-antique/40 flex items-center justify-center text-gold-antique">
+            <UserCheck class="w-5 h-5" />
+          </div>
+          <h3 class="font-serif text-2xl text-emerald-royal font-semibold">
+            Personal Attention by {siteConfig.ownerName}
+          </h3>
+          <p class="text-sm text-ink-dark/75 leading-relaxed">
+            Direct guidance from {siteConfig.ownerName} on design selection, styling, and customization for your family's celebrations.
+          </p>
+        </div>
+
+        <div class="bg-crisp-white border border-gold-antique/35 rounded-sm p-8 text-center space-y-3 reveal-up">
+          <div class="w-12 h-12 mx-auto rounded-full bg-emerald-royal/5 border border-gold-antique/40 flex items-center justify-center text-gold-antique">
+            <Sparkles class="w-5 h-5" />
+          </div>
+          <h3 class="font-serif text-2xl text-emerald-royal font-semibold">Private Bridal Consultation</h3>
+          <p class="text-sm text-ink-dark/75 leading-relaxed">
+            Unhurried one-on-one viewing appointments tailored to coordinate your bridal jewellery with your trousseau.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Recently Viewed (Auto-Hides if Empty) -->
+  <section id="recently-viewed-section" class="hidden py-14 bg-crisp-white border-t border-gold-antique/25">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between mb-8">
+        <h2 class="font-serif text-2xl sm:text-3xl text-emerald-royal font-medium" data-i18n="section_recently_viewed">
+          Recently Viewed
+        </h2>
+        <a href="/collections" class="text-xs uppercase tracking-[0.16em] text-gold-antique hover:underline">
+          Browse All →
+        </a>
+      </div>
+      <div id="recently-viewed-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- 7. Conditional Instagram & Reviews Sections (hidden when featureFlags are false) -->
+  {siteConfig.featureFlags.showInstagram && (
+    <section class="py-16 bg-ivory-silk border-t border-gold-antique/25">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h2 class="font-serif text-3xl text-emerald-royal">On Instagram</h2>
+        <p class="mt-2 text-sm text-ink-dark/75">Follow {siteConfig.brandName} for latest arrivals.</p>
+      </div>
+    </section>
+  )}
+
+  {siteConfig.featureFlags.showReviews && (
+    <section class="py-16 bg-crisp-white border-t border-gold-antique/25">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h2 class="font-serif text-3xl text-emerald-royal">Client Reflections</h2>
+      </div>
+    </section>
+  )}
+
+  <!-- 8. Bottom Book a Private Appointment Quick-Form Bar -->
+  <section class="py-16 bg-ivory-silk border-t border-gold-antique/25">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 reveal-up">
+      <AppointmentForm variant="dark" />
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline define:vars={{ allProducts: products, waNumber: siteConfig.whatsappNumber }}>
+  (function () {
+    const section = document.getElementById('recently-viewed-section');
+    const grid = document.getElementById('recently-viewed-grid');
+    if (!section || !grid) return;
+
+    try {
+      const raw = localStorage.getItem('sifasa_recently_viewed');
+      const ids = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(ids) || ids.length === 0) return;
+
+      const matched = ids
+        .map((id) => allProducts.find((p) => p.id === id))
+        .filter(Boolean)
+        .slice(0, 3);
+
+      if (matched.length === 0) return;
+
+      grid.innerHTML = matched
+        .map((p) => {
+          const msg = encodeURIComponent(
+            `Namaste, mujhe Sifasa Jewells ke is design ke baare mein jaankari chahiye: ${p.name} (${p.code}). Kripya price aur uplabdhata batayein.`
+          );
+          return `
+            <div class="border border-gold-antique/35 rounded-sm p-5 bg-ivory-silk flex flex-col justify-between gap-4">
+              <div>
+                <span class="text-[10px] uppercase tracking-[0.16em] text-gold-antique font-semibold">${p.code}</span>
+                <h3 class="font-serif text-xl text-emerald-royal font-semibold mt-1">${p.name}</h3>
+                <p class="text-xs text-ink-dark/70 mt-1">${p.metal} • ${p.purity} • ${p.occasion}</p>
+              </div>
+              <div class="flex items-center justify-between pt-3 border-t border-gold-antique/20">
+                <a href="/collections/${p.collection}" class="text-xs uppercase tracking-[0.14em] text-emerald-royal hover:text-gold-antique font-medium">View Collection →</a>
+                <a href="https://wa.me/${waNumber}?text=${msg}" target="_blank" rel="noopener noreferrer" class="text-xs uppercase tracking-[0.14em] text-gold-antique font-semibold hover:underline">Enquire</a>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      section.classList.remove('hidden');
+    } catch {}
+  })();
+</script>

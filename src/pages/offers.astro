@@ -1,0 +1,57 @@
+---
+import { Sparkles, MessageCircle } from 'lucide-astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GoldDivider from '../components/GoldDivider.astro';
+import { siteConfig, buildWhatsAppUrl } from '../utils/site';
+
+const waUrl = buildWhatsAppUrl('Namaste Sifasa Jewells, kya abhi koi festive ya bridal offer chal raha hai? Kripya batayein.');
+---
+
+<BaseLayout
+  title="Offers"
+  description={`Latest seasonal privileges and announcements from ${siteConfig.brandName}.`}
+>
+  <section class="bg-emerald-royal text-crisp-white py-16 sm:py-20 border-b border-gold-antique/30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+      <p class="text-xs uppercase tracking-[0.24em] text-gold-antique">Seasonal Privileges</p>
+      <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-medium tracking-wide text-gold-champagne">
+        Offers
+      </h1>
+      <GoldDivider className="mt-6" />
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-24 bg-ivory-silk">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 text-center">
+      {siteConfig.featureFlags.showOffers ? (
+        <div class="bg-crisp-white border border-gold-antique/40 rounded-sm p-8 sm:p-12 space-y-4">
+          <h2 class="font-serif text-3xl text-emerald-royal">Current Privileges</h2>
+          <p class="text-sm text-ink-dark/75">Contact {siteConfig.ownerName} for active seasonal offers.</p>
+        </div>
+      ) : (
+        <div class="bg-crisp-white border border-gold-antique/45 rounded-sm p-8 sm:p-12 space-y-5 shadow-xs">
+          <div class="w-12 h-12 mx-auto rounded-full bg-emerald-royal/5 border border-gold-antique/40 flex items-center justify-center text-gold-antique">
+            <Sparkles class="w-5 h-5" />
+          </div>
+          <h2 class="font-serif text-3xl text-emerald-royal font-medium">
+            Naye offers jald aa rahe hain — WhatsApp par judein
+          </h2>
+          <p class="text-sm text-ink-dark/75 max-w-md mx-auto leading-relaxed">
+            Stay connected with {siteConfig.brandName} on WhatsApp to receive early updates on upcoming festive collections and bridal privileges.
+          </p>
+          <div class="pt-2">
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 bg-gold-antique hover:bg-gold-champagne text-obsidian font-semibold text-xs uppercase tracking-[0.16em] px-6 py-3.5 rounded-sm transition-colors"
+            >
+              <MessageCircle class="w-4 h-4" />
+              <span>Connect on WhatsApp</span>
+            </a>
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

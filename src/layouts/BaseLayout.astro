@@ -1,0 +1,185 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import FloatingActions from '../components/FloatingActions.astro';
+import { siteConfig, translations } from '../utils/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  bodyClass?: string;
+}
+
+const {
+  title,
+  description = `${siteConfig.brandName} — Curated fine jewellery, bridal couture, gold, diamond, kundan & polki, and silver designs. Personal consultation with ${siteConfig.ownerName}.`,
+  bodyClass = 'bg-ivory-silk text-ink-dark',
+} = Astro.props;
+
+const fullTitle = title === siteConfig.brandName ? title : `${title} | ${siteConfig.brandName}`;
+
+const jsonLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'JewelryStore',
+  name: siteConfig.brandName,
+  founder: {
+    '@type': 'Person',
+    name: siteConfig.ownerName,
+  },
+  telephone: `+91-${siteConfig.phone}`,
+};
+
+if (siteConfig.address.trim()) {
+  jsonLd.address = siteConfig.address.trim();
+}
+if (siteConfig.timings.trim()) {
+  jsonLd.openingHours = siteConfig.timings.trim();
+}
+const sameAs = [siteConfig.instagramUrl, siteConfig.facebookUrl, siteConfig.youtubeUrl].filter((u) => u.trim());
+if (sameAs.length > 0) {
+  jsonLd.sameAs = sameAs;
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+
+    <!-- Google Fonts: Cormorant Garamond & Jost -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body class={bodyClass}>
+    <Header />
+    <main class="flex-1 w-full">
+      <slot />
+    </main>
+    <Footer />
+    <FloatingActions />
+
+    <script is:inline define:vars={{ translationsData: translations }}>
+      (function () {
+        // 1. Mobile Navigation Drawer
+        const openBtn = document.getElementById('mobile-menu-open');
+        const closeBtn = document.getElementById('mobile-menu-close');
+        const drawer = document.getElementById('mobile-drawer');
+        const backdrop = document.getElementById('mobile-drawer-backdrop');
+
+        function openDrawer() {
+          if (!drawer || !backdrop) return;
+          backdrop.classList.remove('hidden');
+          requestAnimationFrame(() => {
+            backdrop.classList.remove('opacity-0');
+            drawer.classList.remove('translate-x-full');
+          });
+          openBtn?.setAttribute('aria-expanded', 'true');
+          document.body.style.overflow = 'hidden';
+        }
+
+        function closeDrawer() {
+          if (!drawer || !backdrop) return;
+          backdrop.classList.add('opacity-0');
+          drawer.classList.add('translate-x-full');
+          openBtn?.setAttribute('aria-expanded', 'false');
+          document.body.style.overflow = '';
+          setTimeout(() => {
+            backdrop.classList.add('hidden');
+          }, 300);
+        }
+
+        openBtn?.addEventListener('click', openDrawer);
+        closeBtn?.addEventListener('click', closeDrawer);
+        backdrop?.addEventListener('click', closeDrawer);
+
+        // 2. EN | हिन्दी Language Toggle
+        const LANG_KEY = 'sifasa_lang';
+        function getLang() {
+          return localStorage.getItem(LANG_KEY) === 'hi' ? 'hi' : 'en';
+        }
+
+        function applyLanguage(lang) {
+          const dict = translationsData[lang] || translationsData.en;
+          document.querySelectorAll('[data-i18n]').forEach((el) => {
+            const key = el.getAttribute('data-i18n');
+            if (key && dict[key]) {
+              el.textContent = dict[key];
+            }
+          });
+          document.querySelectorAll('[data-lang-label]').forEach((el) => {
+            const target = el.getAttribute('data-lang-label');
+            if (target === lang) {
+              el.classList.add('font-semibold', 'text-crisp-white');
+              el.classList.remove('opacity-60');
+            } else {
+              el.classList.remove('font-semibold', 'text-crisp-white');
+              el.classList.add('opacity-60');
+            }
+          });
+          document.documentElement.lang = lang;
+        }
+
+        function toggleLanguage() {
+          const next = getLang() === 'en' ? 'hi' : 'en';
+          localStorage.setItem(LANG_KEY, next);
+          applyLanguage(next);
+        }
+
+        document.getElementById('lang-toggle-btn')?.addEventListener('click', toggleLanguage);
+        document.getElementById('mobile-lang-toggle')?.addEventListener('click', toggleLanguage);
+        applyLanguage(getLang());
+
+        // 3. Wishlist Badge Sync
+        function updateWishlistBadge() {
+          const badge = document.getElementById('wishlist-count-badge');
+          if (!badge) return;
+          try {
+            const raw = localStorage.getItem('sifasa_wishlist');
+            const items = raw ? JSON.parse(raw) : [];
+            const count = Array.isArray(items) ? items.length : 0;
+            badge.textContent = String(count);
+            if (count > 0) {
+              badge.classList.remove('hidden');
+            } else {
+              badge.classList.add('hidden');
+            }
+          } catch {
+            badge.classList.add('hidden');
+          }
+        }
+        updateWishlistBadge();
+        window.addEventListener('sifasa-wishlist-updated', updateWishlistBadge);
+        window.addEventListener('storage', updateWishlistBadge);
+
+        // 4. Scroll Reveal Observer
+        const reveals = document.querySelectorAll('.reveal-up');
+        if ('IntersectionObserver' in window && reveals.length > 0) {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-visible');
+                  observer.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+          );
+          reveals.forEach((el) => observer.observe(el));
+        } else {
+          reveals.forEach((el) => el.classList.add('is-visible'));
+        }
+      })();
+    </script>
+  </body>
+</html>

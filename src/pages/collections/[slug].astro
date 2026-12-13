@@ -1,0 +1,370 @@
+---
+import { Search, SlidersHorizontal, X, MessageCircle } from 'lucide-astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GoldDivider from '../../components/GoldDivider.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import AppointmentForm from '../../components/AppointmentForm.astro';
+import LightboxAndSizeGuide from '../../components/LightboxAndSizeGuide.astro';
+import { COLLECTIONS, products, getCollectionEnquiryUrl } from '../../utils/site';
+
+export function getStaticPaths() {
+  return COLLECTIONS.map((col) => ({
+    params: { slug: col.slug },
+    props: { collectionMeta: col },
+  }));
+}
+
+const { collectionMeta } = Astro.props;
+const collectionProducts = products.filter((p) => p.collection === collectionMeta.slug);
+
+const isDiamond = collectionMeta.slug === 'diamond';
+const isBridal = collectionMeta.slug === 'bridal';
+const isDarkTheme = isDiamond || isBridal;
+
+const bodyClass = isDiamond
+  ? 'bg-obsidian text-crisp-white'
+  : isBridal
+    ? 'bg-emerald-royal text-crisp-white'
+    : 'bg-ivory-silk text-ink-dark';
+
+const sectionBg = isDiamond
+  ? 'bg-obsidian text-crisp-white'
+  : isBridal
+    ? 'bg-obsidian/95 text-crisp-white'
+    : 'bg-ivory-silk text-ink-dark';
+
+// Build unique filter options; auto-hide any filter group whose values are all empty
+const uniqueMetals = [...new Set(collectionProducts.map((p) => p.metal).filter(Boolean))];
+const uniquePurities = [...new Set(collectionProducts.map((p) => p.purity).filter(Boolean))];
+const uniqueOccasions = [...new Set(collectionProducts.map((p) => p.occasion).filter(Boolean))];
+const uniqueWeights = [...new Set(collectionProducts.map((p) => p.weight).filter(Boolean))];
+const uniquePrices = [...new Set(collectionProducts.map((p) => p.price).filter(Boolean))];
+
+const selectClass = isDarkTheme
+  ? 'bg-emerald-royal/60 border-gold-antique/45 text-crisp-white focus:border-gold-champagne'
+  : 'bg-crisp-white border-gold-antique/45 text-ink-dark focus:border-gold-antique';
+
+const searchInputClass = isDarkTheme
+  ? 'bg-emerald-royal/50 border-gold-antique/45 text-crisp-white placeholder:text-sand-muted/70 focus:border-gold-champagne'
+  : 'bg-crisp-white border-gold-antique/45 text-ink-dark placeholder:text-ink-dark/50 focus:border-gold-antique';
+---
+
+<BaseLayout
+  title={collectionMeta.name}
+  description={collectionMeta.description}
+  bodyClass={bodyClass}
+>
+  <!-- Collection Hero Banner -->
+  <section class={`py-14 sm:py-20 border-b border-gold-antique/30 ${isBridal ? 'bg-emerald-royal text-crisp-white' : isDiamond ? 'bg-obsidian text-crisp-white' : 'bg-emerald-royal text-crisp-white'}`}>
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-3">
+      <p class="text-xs uppercase tracking-[0.24em] text-gold-antique">
+        {collectionMeta.tagline}
+      </p>
+      <h1 class="font-serif text-4xl sm:text-5xl font-medium tracking-wide text-gold-champagne">
+        {collectionMeta.name}
+      </h1>
+      <p class="text-sm sm:text-base text-sand-muted max-w-2xl mx-auto leading-relaxed">
+        {collectionMeta.description}
+      </p>
+      <div class="pt-2">
+        <a
+          href={getCollectionEnquiryUrl(collectionMeta.name)}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 bg-gold-antique hover:bg-gold-champagne text-obsidian font-semibold text-xs uppercase tracking-[0.16em] px-5 py-3 rounded-sm transition-colors"
+        >
+          <MessageCircle class="w-4 h-4" />
+          <span>Request More {collectionMeta.shortName} Designs</span>
+        </a>
+      </div>
+      <GoldDivider className="mt-6" />
+    </div>
+  </section>
+
+  <!-- Filter, Search & Product Grid -->
+  <section class={`py-12 sm:py-16 ${sectionBg}`}>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Search + Filters Toolbar -->
+      <div class={`border rounded-sm p-5 sm:p-6 mb-10 ${isDarkTheme ? 'bg-obsidian border-gold-antique/35' : 'bg-crisp-white border-gold-antique/35 shadow-xs'}`}>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+          <!-- Instant Search with Autocomplete -->
+          <div class="lg:col-span-4 relative">
+            <label class={`block text-[11px] uppercase tracking-[0.15em] mb-1.5 ${isDarkTheme ? 'text-gold-champagne' : 'text-ink-dark'}`}>
+              Search Design Name or Code
+            </label>
+            <div class="relative">
+              <Search class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gold-antique pointer-events-none" />
+              <input
+                type="text"
+                id="collection-search-input"
+                autocomplete="off"
+                placeholder="e.g. SJ-B-101 or Choker..."
+                class={`w-full pl-9 pr-3 py-2.5 text-sm border rounded-sm outline-none transition-colors ${searchInputClass}`}
+              />
+            </div>
+            <!-- Autocomplete Suggestions -->
+            <ul
+              id="search-autocomplete-list"
+              class={`hidden absolute left-0 right-0 top-full mt-1 z-30 border rounded-sm shadow-xl max-h-52 overflow-y-auto divide-y ${isDarkTheme ? 'bg-emerald-royal border-gold-antique/50 divide-gold-antique/20 text-crisp-white' : 'bg-crisp-white border-gold-antique/45 divide-gold-antique/20 text-ink-dark'}`}
+            ></ul>
+          </div>
+
+          <!-- Dynamic Filter Dropdowns (Auto-hidden if empty) -->
+          <div class="lg:col-span-8 flex flex-wrap items-end gap-3">
+            {uniqueMetals.length > 0 && (
+              <div class="flex-1 min-w-[130px]">
+                <label class={`block text-[11px] uppercase tracking-[0.14em] mb-1.5 ${isDarkTheme ? 'text-sand-muted' : 'text-ink-dark/75'}`}>
+                  Metal
+                </label>
+                <select data-filter-select="metal" class={`w-full px-3 py-2.5 text-xs border rounded-sm outline-none ${selectClass}`}>
+                  <option value="">All Metals</option>
+                  {uniqueMetals.map((m) => <option value={m}>{m}</option>)}
+                </select>
+              </div>
+            )}
+
+            {uniquePurities.length > 0 && (
+              <div class="flex-1 min-w-[120px]">
+                <label class={`block text-[11px] uppercase tracking-[0.14em] mb-1.5 ${isDarkTheme ? 'text-sand-muted' : 'text-ink-dark/75'}`}>
+                  Purity
+                </label>
+                <select data-filter-select="purity" class={`w-full px-3 py-2.5 text-xs border rounded-sm outline-none ${selectClass}`}>
+                  <option value="">All Purities</option>
+                  {uniquePurities.map((p) => <option value={p}>{p}</option>)}
+                </select>
+              </div>
+            )}
+
+            {uniqueOccasions.length > 0 && (
+              <div class="flex-1 min-w-[130px]">
+                <label class={`block text-[11px] uppercase tracking-[0.14em] mb-1.5 ${isDarkTheme ? 'text-sand-muted' : 'text-ink-dark/75'}`}>
+                  Occasion
+                </label>
+                <select data-filter-select="occasion" class={`w-full px-3 py-2.5 text-xs border rounded-sm outline-none ${selectClass}`}>
+                  <option value="">All Occasions</option>
+                  {uniqueOccasions.map((o) => <option value={o}>{o}</option>)}
+                </select>
+              </div>
+            )}
+
+            {uniqueWeights.length > 0 && (
+              <div class="flex-1 min-w-[130px]">
+                <label class={`block text-[11px] uppercase tracking-[0.14em] mb-1.5 ${isDarkTheme ? 'text-sand-muted' : 'text-ink-dark/75'}`}>
+                  Weight
+                </label>
+                <select data-filter-select="weight" class={`w-full px-3 py-2.5 text-xs border rounded-sm outline-none ${selectClass}`}>
+                  <option value="">All Weights</option>
+                  {uniqueWeights.map((w) => <option value={w}>{w}</option>)}
+                </select>
+              </div>
+            )}
+
+            {uniquePrices.length > 0 && (
+              <div class="flex-1 min-w-[130px]">
+                <label class={`block text-[11px] uppercase tracking-[0.14em] mb-1.5 ${isDarkTheme ? 'text-sand-muted' : 'text-ink-dark/75'}`}>
+                  Price
+                </label>
+                <select data-filter-select="price" class={`w-full px-3 py-2.5 text-xs border rounded-sm outline-none ${selectClass}`}>
+                  <option value="">All Prices</option>
+                  {uniquePrices.map((pr) => <option value={pr}>{pr}</option>)}
+                </select>
+              </div>
+            )}
+
+            <button
+              type="button"
+              id="clear-filters-btn"
+              class="inline-flex items-center gap-1.5 border border-gold-antique/50 hover:border-gold-champagne text-gold-antique hover:text-gold-champagne text-[11px] uppercase tracking-[0.14em] px-4 py-2.5 rounded-sm transition-colors cursor-pointer"
+            >
+              <X class="w-3.5 h-3.5" />
+              <span>Clear Filters</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-gold-antique/20 flex items-center justify-between text-xs">
+          <span class={`inline-flex items-center gap-1.5 ${isDarkTheme ? 'text-sand-muted' : 'text-ink-dark/70'}`}>
+            <SlidersHorizontal class="w-3.5 h-3.5 text-gold-antique" />
+            <span>Showing <strong id="visible-count">{collectionProducts.length}</strong> of {collectionProducts.length} designs</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Product Grid -->
+      <div id="collection-product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+        {collectionProducts.map((product) => (
+          <ProductCard product={product} theme={collectionMeta.theme} />
+        ))}
+      </div>
+
+      <!-- Empty Filter State -->
+      <div id="empty-filter-state" class="hidden text-center py-16 border border-gold-antique/30 rounded-sm mt-6">
+        <p class="font-serif text-2xl text-gold-antique">No matching designs found</p>
+        <p class={`mt-2 text-sm ${isDarkTheme ? 'text-sand-muted' : 'text-ink-dark/70'}`}>
+          Try clearing your filters or searching with another keyword.
+        </p>
+        <button
+          type="button"
+          id="empty-clear-btn"
+          class="mt-5 inline-flex items-center gap-2 bg-gold-antique text-obsidian text-xs font-semibold uppercase tracking-[0.16em] px-5 py-2.5 rounded-sm cursor-pointer"
+        >
+          Clear All Filters
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bridal Couture Private Appointment Section -->
+  {isBridal && (
+    <section class="py-16 bg-emerald-royal border-t border-gold-antique/30">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <AppointmentForm
+          variant="dark"
+          heading="Book a Private Bridal Consultation"
+          subheading="Reserve a dedicated bridal viewing session with Zariyaab to customize your wedding ensemble."
+        />
+      </div>
+    </section>
+  )}
+
+  <LightboxAndSizeGuide />
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    const searchInput = document.getElementById('collection-search-input');
+    const autocompleteList = document.getElementById('search-autocomplete-list');
+    const selects = Array.from(document.querySelectorAll('[data-filter-select]'));
+    const cards = Array.from(document.querySelectorAll('[data-product-card]'));
+    const visibleCountEl = document.getElementById('visible-count');
+    const emptyStateEl = document.getElementById('empty-filter-state');
+    const clearBtn = document.getElementById('clear-filters-btn');
+    const emptyClearBtn = document.getElementById('empty-clear-btn');
+
+    // Simple fuzzy subsequence / substring match
+    function fuzzyMatch(query, text) {
+      if (!query) return true;
+      const q = query.toLowerCase().trim();
+      const t = text.toLowerCase();
+      if (t.includes(q)) return true;
+      let qi = 0;
+      for (let i = 0; i < t.length && qi < q.length; i++) {
+        if (t[i] === q[qi]) qi++;
+      }
+      return qi === q.length;
+    }
+
+    function applyFilters() {
+      const query = searchInput ? searchInput.value.trim() : '';
+      const activeFilters = {};
+      selects.forEach((sel) => {
+        const key = sel.getAttribute('data-filter-select');
+        if (key && sel.value) activeFilters[key] = sel.value;
+      });
+
+      let count = 0;
+      cards.forEach((card) => {
+        const name = card.getAttribute('data-name') || '';
+        const code = card.getAttribute('data-code') || '';
+        const desc = card.getAttribute('data-description') || '';
+
+        const matchesSearch = !query || fuzzyMatch(query, `${name} ${code} ${desc}`);
+
+        let matchesDropdowns = true;
+        for (const [key, val] of Object.entries(activeFilters)) {
+          if ((card.getAttribute(`data-${key}`) || '') !== val) {
+            matchesDropdowns = false;
+            break;
+          }
+        }
+
+        if (matchesSearch && matchesDropdowns) {
+          card.classList.remove('hidden');
+          count++;
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
+      if (visibleCountEl) visibleCountEl.textContent = String(count);
+      if (emptyStateEl) {
+        if (count === 0) emptyStateEl.classList.remove('hidden');
+        else emptyStateEl.classList.add('hidden');
+      }
+    }
+
+    function updateAutocomplete() {
+      if (!searchInput || !autocompleteList) return;
+      const q = searchInput.value.trim();
+      if (q.length < 1) {
+        autocompleteList.classList.add('hidden');
+        autocompleteList.innerHTML = '';
+        return;
+      }
+
+      const suggestions = cards
+        .map((c) => ({
+          name: c.getAttribute('data-name') || '',
+          code: c.getAttribute('data-code') || '',
+        }))
+        .filter((item) => fuzzyMatch(q, `${item.name} ${item.code}`))
+        .slice(0, 6);
+
+      if (suggestions.length === 0) {
+        autocompleteList.classList.add('hidden');
+        autocompleteList.innerHTML = '';
+        return;
+      }
+
+      autocompleteList.innerHTML = suggestions
+        .map(
+          (s) => `
+            <li>
+              <button type="button" data-suggestion="${s.name}" class="w-full text-left px-3.5 py-2.5 text-xs hover:bg-gold-antique/15 flex items-center justify-between gap-2 cursor-pointer">
+                <span class="font-medium">${s.name}</span>
+                <span class="text-gold-antique text-[10px] tracking-wider uppercase">${s.code}</span>
+              </button>
+            </li>
+          `
+        )
+        .join('');
+      autocompleteList.classList.remove('hidden');
+    }
+
+    searchInput?.addEventListener('input', () => {
+      updateAutocomplete();
+      applyFilters();
+    });
+
+    autocompleteList?.addEventListener('click', (e) => {
+      const btn = e.target instanceof Element ? e.target.closest('[data-suggestion]') : null;
+      if (!btn || !searchInput) return;
+      searchInput.value = btn.getAttribute('data-suggestion') || '';
+      autocompleteList.classList.add('hidden');
+      applyFilters();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (
+        autocompleteList &&
+        e.target instanceof Node &&
+        !autocompleteList.contains(e.target) &&
+        e.target !== searchInput
+      ) {
+        autocompleteList.classList.add('hidden');
+      }
+    });
+
+    selects.forEach((sel) => sel.addEventListener('change', applyFilters));
+
+    function clearAll() {
+      if (searchInput) searchInput.value = '';
+      selects.forEach((sel) => (sel.value = ''));
+      autocompleteList?.classList.add('hidden');
+      applyFilters();
+    }
+
+    clearBtn?.addEventListener('click', clearAll);
+    emptyClearBtn?.addEventListener('click', clearAll);
+  })();
+</script>

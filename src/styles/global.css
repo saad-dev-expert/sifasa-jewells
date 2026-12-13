@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+@theme {
+  --color-emerald-royal: #04291E;
+  --color-obsidian: #0A0D0C;
+  --color-gold-antique: #C69C53;
+  --color-gold-champagne: #E5C585;
+  --color-ivory-silk: #FAF6F0;
+  --color-crisp-white: #FFFFFF;
+  --color-ink-dark: #1A1D1C;
+  --color-sand-muted: #B8B2A6;
+
+  --font-serif: "Cormorant Garamond", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Jost", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    background-color: #FAF6F0;
+    color: #1A1D1C;
+    font-family: "Jost", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    overflow-x: hidden;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    letter-spacing: 0.02em;
+  }
+}
+
+/* Luxury Gold Hairline Divider with Center Diamond */
+.gold-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  width: 100%;
+  max-width: 28rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.gold-divider::before,
+.gold-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(198, 156, 83, 0.75), transparent);
+}
+
+.gold-divider-diamond {
+  width: 8px;
+  height: 8px;
+  border: 1px solid #C69C53;
+  background-color: #C69C53;
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+/* Subtle Gold Corner Filigree Accents on Dark Cards */
+.luxury-corner-frame {
+  position: relative;
+}
+
+.luxury-corner-frame::before,
+.luxury-corner-frame::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  border-color: rgba(198, 156, 83, 0.55);
+  transition: border-color 0.35s ease, width 0.35s ease, height 0.35s ease;
+}
+
+.luxury-corner-frame::before {
+  top: 10px;
+  left: 10px;
+  border-top: 1px solid rgba(198, 156, 83, 0.55);
+  border-left: 1px solid rgba(198, 156, 83, 0.55);
+}
+
+.luxury-corner-frame::after {
+  bottom: 10px;
+  right: 10px;
+  border-bottom: 1px solid rgba(198, 156, 83, 0.55);
+  border-right: 1px solid rgba(198, 156, 83, 0.55);
+}
+
+.luxury-corner-frame:hover::before,
+.luxury-corner-frame:hover::after {
+  border-color: #E5C585;
+  width: 24px;
+  height: 24px;
+}
+
+/* Smooth Fade-Up Scroll Reveal */
+.reveal-up {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-up.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-up {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

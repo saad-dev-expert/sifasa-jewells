@@ -1,0 +1,120 @@
+---
+import { Calendar, MessageCircle } from 'lucide-astro';
+import { siteConfig } from '../utils/site';
+
+interface Props {
+  variant?: 'dark' | 'light';
+  heading?: string;
+  subheading?: string;
+  compact?: boolean;
+}
+
+const {
+  variant = 'dark',
+  heading = 'Book a Private Appointment',
+  subheading = `Schedule a one-on-one viewing with ${siteConfig.ownerName} for bridal couture and bespoke selections.`,
+  compact = false,
+} = Astro.props;
+
+const isDark = variant === 'dark';
+const containerClass = isDark
+  ? 'bg-emerald-royal text-crisp-white border-gold-antique/35'
+  : 'bg-crisp-white text-ink-dark border-gold-antique/40';
+const inputClass = isDark
+  ? 'bg-obsidian/60 border-gold-antique/40 text-crisp-white placeholder:text-sand-muted/70 focus:border-gold-champagne'
+  : 'bg-ivory-silk border-gold-antique/45 text-ink-dark placeholder:text-ink-dark/50 focus:border-gold-antique';
+const labelClass = isDark ? 'text-gold-champagne' : 'text-ink-dark';
+const formId = `appt-form-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<div class={`border rounded-sm p-6 sm:p-8 ${containerClass}`}>
+  <div class={compact ? 'mb-5' : 'mb-6 text-center max-w-2xl mx-auto'}>
+    <h3 class="font-serif text-2xl sm:text-3xl font-medium tracking-wide" data-i18n="section_quick_appointment">
+      {heading}
+    </h3>
+    <p class={`mt-2 text-sm leading-relaxed ${isDark ? 'text-sand-muted' : 'text-ink-dark/75'}`}>
+      {subheading}
+    </p>
+  </div>
+
+  <form
+    id={formId}
+    data-appointment-form
+    data-wa-number={siteConfig.whatsappNumber}
+    class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end"
+  >
+    <div>
+      <label class={`block text-[11px] uppercase tracking-[0.15em] mb-1.5 ${labelClass}`}>
+        Your Name *
+      </label>
+      <input
+        type="text"
+        name="name"
+        required
+        placeholder="e.g. Ayesha Khan"
+        class={`w-full px-3.5 py-2.5 text-sm border rounded-sm outline-none transition-colors ${inputClass}`}
+      />
+    </div>
+
+    <div>
+      <label class={`block text-[11px] uppercase tracking-[0.15em] mb-1.5 ${labelClass}`}>
+        Phone Number *
+      </label>
+      <input
+        type="tel"
+        name="phone"
+        required
+        pattern="[0-9]{10}"
+        maxlength="10"
+        placeholder="10-digit mobile"
+        class={`w-full px-3.5 py-2.5 text-sm border rounded-sm outline-none transition-colors ${inputClass}`}
+      />
+    </div>
+
+    <div>
+      <label class={`block text-[11px] uppercase tracking-[0.15em] mb-1.5 ${labelClass}`}>
+        Preferred Date *
+      </label>
+      <div class="relative">
+        <input
+          type="date"
+          name="date"
+          required
+          class={`w-full px-3.5 py-2.5 text-sm border rounded-sm outline-none transition-colors ${inputClass}`}
+        />
+      </div>
+    </div>
+
+    <div>
+      <button
+        type="submit"
+        class="w-full inline-flex items-center justify-center gap-2 bg-gold-antique hover:bg-gold-champagne text-obsidian font-semibold text-xs uppercase tracking-[0.16em] px-5 py-3 rounded-sm transition-colors cursor-pointer"
+      >
+        <MessageCircle class="w-4 h-4" />
+        <span>Confirm via WhatsApp</span>
+      </button>
+    </div>
+  </form>
+</div>
+
+<script is:inline>
+  (function () {
+    document.querySelectorAll('[data-appointment-form]').forEach((form) => {
+      if (form.dataset.bound === 'true') return;
+      form.dataset.bound = 'true';
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const name = String(fd.get('name') || '').trim();
+        const phone = String(fd.get('phone') || '').trim();
+        const date = String(fd.get('date') || '').trim();
+        const waNum = form.getAttribute('data-wa-number') || '918829970344';
+        if (!name || !date) return;
+
+        const text = `Namaste, main Sifasa Jewells mein private appointment book karna chahta/chahti hoon. Mera naam ${name} hai, tareekh ${date} rahegi.${phone ? ` (Phone: ${phone})` : ''}`;
+        const url = `https://wa.me/${waNum}?text=${encodeURIComponent(text)}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+    });
+  })();
+</script>

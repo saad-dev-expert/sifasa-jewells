@@ -1,0 +1,28 @@
+---
+import { Phone, MessageCircle } from 'lucide-astro';
+import { siteConfig, buildWhatsAppUrl } from '../utils/site';
+
+const waUrl = buildWhatsAppUrl('Namaste Sifasa Jewells, mujhe jewellery ke baare mein jaankari chahiye.');
+---
+
+<div class="fixed bottom-4 right-4 z-30 flex flex-col sm:flex-row items-end sm:items-center gap-2.5 pointer-events-none">
+  <a
+    href={`tel:+91${siteConfig.phone}`}
+    class="pointer-events-auto inline-flex items-center gap-2 bg-emerald-royal/95 hover:bg-emerald-royal text-gold-champagne border border-gold-antique/60 shadow-lg px-4 py-2.5 rounded-full text-xs uppercase tracking-[0.14em] font-medium transition-transform hover:-translate-y-0.5"
+    aria-label={`Call ${siteConfig.brandName}`}
+  >
+    <Phone class="w-4 h-4 text-gold-antique" />
+    <span>Call</span>
+  </a>
+
+  <a
+    href={waUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="pointer-events-auto inline-flex items-center gap-2 bg-gold-antique hover:bg-gold-champagne text-obsidian border border-gold-champagne shadow-lg px-4 py-2.5 rounded-full text-xs uppercase tracking-[0.14em] font-semibold transition-transform hover:-translate-y-0.5"
+    aria-label={`WhatsApp ${siteConfig.brandName}`}
+  >
+    <MessageCircle class="w-4 h-4" />
+    <span>WhatsApp</span>
+  </a>
+</div>

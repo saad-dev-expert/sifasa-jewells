@@ -1,0 +1,214 @@
+---
+import { X, Printer, Image as ImageIcon } from 'lucide-astro';
+---
+
+<!-- Lightbox Zoom Modal -->
+<div
+  id="sj-lightbox-modal"
+  class="fixed inset-0 z-50 hidden items-center justify-center bg-obsidian/85 backdrop-blur-xs p-4"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="lb-modal-title"
+>
+  <div class="relative w-full max-w-2xl bg-emerald-royal border border-gold-antique/50 rounded-sm p-6 sm:p-8 text-crisp-white shadow-2xl">
+    <button
+      type="button"
+      id="lb-modal-close"
+      class="absolute top-4 right-4 p-2 text-sand-muted hover:text-crisp-white cursor-pointer"
+      aria-label="Close Preview"
+    >
+      <X class="w-5 h-5" />
+    </button>
+
+    <div class="aspect-[4/3] w-full bg-obsidian border border-gold-antique/40 rounded-sm flex flex-col items-center justify-center p-6 text-center mb-5 luxury-corner-frame">
+      <ImageIcon class="w-10 h-10 text-gold-antique mb-3" />
+      <p id="lb-modal-label" class="text-xs sm:text-sm uppercase tracking-[0.14em] text-sand-muted max-w-md"></p>
+    </div>
+
+    <h3 id="lb-modal-title" class="font-serif text-2xl text-gold-champagne"></h3>
+    <p id="lb-modal-desc" class="mt-2 text-sm text-crisp-white/85 leading-relaxed"></p>
+  </div>
+</div>
+
+<!-- Ring-Size Guide Modal -->
+<div
+  id="sj-size-guide-modal"
+  class="fixed inset-0 z-50 hidden items-center justify-center bg-obsidian/85 backdrop-blur-xs p-4"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="sg-modal-title"
+>
+  <div class="relative w-full max-w-lg bg-ivory-silk border border-gold-antique/60 rounded-sm p-6 sm:p-8 text-ink-dark shadow-2xl max-h-[90vh] overflow-y-auto">
+    <button
+      type="button"
+      id="sg-modal-close"
+      class="absolute top-4 right-4 p-2 text-ink-dark/60 hover:text-ink-dark cursor-pointer"
+      aria-label="Close Size Guide"
+    >
+      <X class="w-5 h-5" />
+    </button>
+
+    <h3 id="sg-modal-title" class="font-serif text-2xl sm:text-3xl text-emerald-royal font-semibold">
+      Indian Ring-Size Guide
+    </h3>
+    <p class="mt-1.5 text-sm text-ink-dark/75">
+      Measure the inner diameter of an existing ring or wrap a thin paper strip snugly around your finger.
+    </p>
+
+    <div class="mt-5 overflow-x-auto">
+      <table class="w-full text-left text-xs sm:text-sm border-collapse border border-gold-antique/35">
+        <thead class="bg-emerald-royal text-gold-champagne uppercase tracking-[0.1em] text-[11px]">
+          <tr>
+            <th class="p-2.5 border border-gold-antique/30">Indian Size</th>
+            <th class="p-2.5 border border-gold-antique/30">Diameter (mm)</th>
+            <th class="p-2.5 border border-gold-antique/30">Circumference (mm)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gold-antique/25 bg-crisp-white">
+          <tr><td class="p-2.5">8</td><td class="p-2.5">15.3 mm</td><td class="p-2.5">48.0 mm</td></tr>
+          <tr><td class="p-2.5">10</td><td class="p-2.5">15.9 mm</td><td class="p-2.5">50.0 mm</td></tr>
+          <tr><td class="p-2.5">12</td><td class="p-2.5">16.5 mm</td><td class="p-2.5">51.9 mm</td></tr>
+          <tr><td class="p-2.5">14</td><td class="p-2.5">17.2 mm</td><td class="p-2.5">54.0 mm</td></tr>
+          <tr><td class="p-2.5">16</td><td class="p-2.5">17.8 mm</td><td class="p-2.5">55.9 mm</td></tr>
+          <tr><td class="p-2.5">18</td><td class="p-2.5">18.5 mm</td><td class="p-2.5">58.1 mm</td></tr>
+          <tr><td class="p-2.5">20</td><td class="p-2.5">19.1 mm</td><td class="p-2.5">60.0 mm</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-5 flex items-center justify-between gap-3 pt-4 border-t border-gold-antique/25">
+      <p class="text-xs text-ink-dark/70">Need help? Zariyaab can assist in person or via WhatsApp.</p>
+      <button
+        type="button"
+        onclick="window.print()"
+        class="inline-flex items-center gap-1.5 bg-emerald-royal text-gold-champagne text-xs uppercase tracking-[0.12em] px-4 py-2 rounded-sm hover:bg-obsidian transition-colors cursor-pointer shrink-0"
+      >
+        <Printer class="w-3.5 h-3.5" />
+        <span>Print Guide</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    const lbModal = document.getElementById('sj-lightbox-modal');
+    const lbClose = document.getElementById('lb-modal-close');
+    const lbTitle = document.getElementById('lb-modal-title');
+    const lbDesc = document.getElementById('lb-modal-desc');
+    const lbLabel = document.getElementById('lb-modal-label');
+
+    const sgModal = document.getElementById('sj-size-guide-modal');
+    const sgClose = document.getElementById('sg-modal-close');
+
+    function openLightbox(title, desc, label) {
+      if (!lbModal) return;
+      if (lbTitle) lbTitle.textContent = title || '';
+      if (lbDesc) lbDesc.textContent = desc || '';
+      if (lbLabel) lbLabel.textContent = label || '';
+      lbModal.classList.remove('hidden');
+      lbModal.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      lbModal?.classList.add('hidden');
+      lbModal?.classList.remove('flex');
+    }
+
+    function openSizeGuide() {
+      sgModal?.classList.remove('hidden');
+      sgModal?.classList.add('flex');
+    }
+
+    function closeSizeGuide() {
+      sgModal?.classList.add('hidden');
+      sgModal?.classList.remove('flex');
+    }
+
+    document.addEventListener('click', (e) => {
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+
+      const lbBtn = target.closest('[data-lightbox-trigger]');
+      if (lbBtn) {
+        const title = lbBtn.getAttribute('data-lb-title') || '';
+        const desc = lbBtn.getAttribute('data-lb-desc') || '';
+        const label = lbBtn.getAttribute('data-lb-label') || '';
+        openLightbox(title, desc, label);
+
+        // Save to Recently Viewed
+        const card = lbBtn.closest('[data-product-card]');
+        if (card) {
+          const id = card.getAttribute('data-id');
+          if (id) {
+            try {
+              const raw = localStorage.getItem('sifasa_recently_viewed');
+              const list = raw ? JSON.parse(raw) : [];
+              const updated = [id, ...list.filter((x) => x !== id)].slice(0, 6);
+              localStorage.setItem('sifasa_recently_viewed', JSON.stringify(updated));
+            } catch {}
+          }
+        }
+        return;
+      }
+
+      if (target.closest('[data-size-guide-trigger]')) {
+        openSizeGuide();
+        return;
+      }
+
+      const wishBtn = target.closest('[data-wishlist-btn]');
+      if (wishBtn) {
+        const id = wishBtn.getAttribute('data-product-id');
+        if (!id) return;
+        try {
+          const raw = localStorage.getItem('sifasa_wishlist');
+          const list = raw ? JSON.parse(raw) : [];
+          const exists = list.includes(id);
+          const next = exists ? list.filter((x) => x !== id) : [...list, id];
+          localStorage.setItem('sifasa_wishlist', JSON.stringify(next));
+          syncWishlistButtons();
+          window.dispatchEvent(new CustomEvent('sifasa-wishlist-updated'));
+        } catch {}
+      }
+    });
+
+    lbClose?.addEventListener('click', closeLightbox);
+    lbModal?.addEventListener('click', (e) => {
+      if (e.target === lbModal) closeLightbox();
+    });
+
+    sgClose?.addEventListener('click', closeSizeGuide);
+    sgModal?.addEventListener('click', (e) => {
+      if (e.target === sgModal) closeSizeGuide();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeLightbox();
+        closeSizeGuide();
+      }
+    });
+
+    function syncWishlistButtons() {
+      let list = [];
+      try {
+        const raw = localStorage.getItem('sifasa_wishlist');
+        list = raw ? JSON.parse(raw) : [];
+      } catch {}
+      document.querySelectorAll('[data-wishlist-btn]').forEach((btn) => {
+        const id = btn.getAttribute('data-product-id');
+        const icon = btn.querySelector('.wishlist-heart-icon');
+        if (id && list.includes(id)) {
+          btn.classList.add('text-gold-antique', 'border-gold-champagne');
+          icon?.setAttribute('fill', '#C69C53');
+        } else {
+          btn.classList.remove('text-gold-antique', 'border-gold-champagne');
+          icon?.setAttribute('fill', 'none');
+        }
+      });
+    }
+
+    syncWishlistButtons();
+  })();
+</script>

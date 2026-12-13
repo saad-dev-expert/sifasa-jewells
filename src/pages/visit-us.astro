@@ -1,0 +1,109 @@
+---
+import { MapPin, Clock, Phone, MessageCircle } from 'lucide-astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GoldDivider from '../components/GoldDivider.astro';
+import AppointmentForm from '../components/AppointmentForm.astro';
+import { siteConfig, buildWhatsAppUrl } from '../utils/site';
+
+const hasAddress = Boolean(siteConfig.address.trim());
+const hasTimings = Boolean(siteConfig.timings.trim());
+const hasMap = Boolean(siteConfig.mapEmbedUrl.trim());
+const directionsWaUrl = buildWhatsAppUrl('Namaste Sifasa Jewells, kripya store ka address aur location bhejiye.');
+---
+
+<BaseLayout
+  title="Visit Us"
+  description={`Book a private viewing or visit ${siteConfig.brandName}.`}
+>
+  <section class="bg-emerald-royal text-crisp-white py-16 sm:py-20 border-b border-gold-antique/30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+      <p class="text-xs uppercase tracking-[0.24em] text-gold-antique">Private Viewing</p>
+      <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-medium tracking-wide text-gold-champagne">
+        Visit Us
+      </h1>
+      <GoldDivider className="mt-6" />
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-24 bg-ivory-silk">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Address & Timings -->
+        <div class="lg:col-span-5 bg-crisp-white border border-gold-antique/40 rounded-sm p-7 space-y-6">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.2em] text-gold-antique font-semibold">Showroom Details</p>
+            <h2 class="mt-1 font-serif text-2xl text-emerald-royal font-semibold">{siteConfig.brandName}</h2>
+            <p class="text-sm text-ink-dark/75 mt-1">Proprietor: {siteConfig.ownerName}</p>
+          </div>
+
+          <div class="space-y-4 text-sm border-t border-gold-antique/20 pt-5">
+            <div class="flex items-start gap-3">
+              <MapPin class="w-4 h-4 text-gold-antique shrink-0 mt-1" />
+              <div>
+                <p class="text-xs uppercase tracking-[0.14em] text-ink-dark/60 font-medium">Address</p>
+                <p class="mt-0.5 text-ink-dark/85">
+                  {hasAddress ? siteConfig.address : 'Store address will be updated here soon. Please call or WhatsApp for exact location.'}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <Clock class="w-4 h-4 text-gold-antique shrink-0 mt-1" />
+              <div>
+                <p class="text-xs uppercase tracking-[0.14em] text-ink-dark/60 font-medium">Store Timings</p>
+                <p class="mt-0.5 text-ink-dark/85">
+                  {hasTimings ? siteConfig.timings : 'Available by appointment — message on WhatsApp to confirm your preferred slot.'}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-col sm:flex-row gap-3">
+            <a
+              href={`tel:+91${siteConfig.phone}`}
+              class="flex-1 inline-flex items-center justify-center gap-2 bg-emerald-royal hover:bg-obsidian text-gold-champagne text-xs uppercase tracking-[0.14em] font-medium px-4 py-3 rounded-sm transition-colors"
+            >
+              <Phone class="w-4 h-4" />
+              <span>Call {siteConfig.phone}</span>
+            </a>
+            <a
+              href={directionsWaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex-1 inline-flex items-center justify-center gap-2 border border-gold-antique text-emerald-royal hover:bg-gold-antique/10 text-xs uppercase tracking-[0.14em] font-medium px-4 py-3 rounded-sm transition-colors"
+            >
+              <MessageCircle class="w-4 h-4" />
+              <span>Get Location</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Map Placeholder or Embed -->
+        <div class="lg:col-span-7 bg-crisp-white border border-gold-antique/40 rounded-sm overflow-hidden min-h-[300px] flex items-center justify-center">
+          {hasMap ? (
+            <iframe
+              src={siteConfig.mapEmbedUrl}
+              title={`${siteConfig.brandName} Map`}
+              class="w-full h-full min-h-[320px] border-0"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
+          ) : (
+            <div class="p-8 text-center space-y-3">
+              <MapPin class="w-8 h-8 text-gold-antique mx-auto" />
+              <p class="text-xs uppercase tracking-[0.16em] text-ink-dark/65">
+                [Google Map Embed — Owner Location Pending]
+              </p>
+              <p class="text-sm text-ink-dark/75 max-w-sm mx-auto">
+                Request our live location pin directly on WhatsApp before your visit.
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <!-- Book a Visit / Private Appointment Form -->
+      <AppointmentForm variant="dark" />
+    </div>
+  </section>
+</BaseLayout>

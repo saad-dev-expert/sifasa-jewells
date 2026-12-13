@@ -1,0 +1,128 @@
+---
+import { Phone, MessageCircle, MapPin, Clock, Instagram, Facebook, Youtube } from 'lucide-astro';
+import { siteConfig, buildWhatsAppUrl } from '../utils/site';
+
+const waUrl = buildWhatsAppUrl('Namaste Sifasa Jewells, mujhe aapke jewellery collections ke baare mein jaankari chahiye.');
+const hasAddress = Boolean(siteConfig.address.trim());
+const hasTimings = Boolean(siteConfig.timings.trim());
+const hasSocials = Boolean(siteConfig.instagramUrl.trim() || siteConfig.facebookUrl.trim() || siteConfig.youtubeUrl.trim());
+---
+
+<footer class="bg-emerald-royal text-crisp-white border-t border-gold-antique/30 mt-auto">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+      <!-- Brand & Owner -->
+      <div class="space-y-4">
+        <a href="/" class="inline-block font-serif text-2xl tracking-[0.14em] uppercase text-gold-champagne font-semibold">
+          {siteConfig.brandName}
+        </a>
+        {siteConfig.tagline && (
+          <p class="text-sm text-sand-muted leading-relaxed">{siteConfig.tagline}</p>
+        )}
+        <div class="space-y-1.5 text-sm text-crisp-white/85 pt-1">
+          <p>
+            <span class="text-sand-muted">Proprietor:</span>{' '}
+            <span class="text-gold-champagne font-medium">{siteConfig.ownerName}</span>
+          </p>
+          <p class="flex items-center gap-2">
+            <Phone class="w-4 h-4 text-gold-antique shrink-0" />
+            <a href={`tel:+91${siteConfig.phone}`} class="hover:text-gold-champagne transition-colors">
+              +91 {siteConfig.phone}
+            </a>
+          </p>
+          <p class="flex items-center gap-2">
+            <MessageCircle class="w-4 h-4 text-gold-antique shrink-0" />
+            <a href={waUrl} target="_blank" rel="noopener noreferrer" class="hover:text-gold-champagne transition-colors">
+              WhatsApp Consultation
+            </a>
+          </p>
+        </div>
+
+        {(hasAddress || hasTimings) && (
+          <div class="space-y-1.5 text-xs text-sand-muted pt-2 border-t border-gold-antique/20">
+            {hasAddress && (
+              <p class="flex items-start gap-2">
+                <MapPin class="w-4 h-4 text-gold-antique shrink-0 mt-0.5" />
+                <span>{siteConfig.address}</span>
+              </p>
+            )}
+            {hasTimings && (
+              <p class="flex items-start gap-2">
+                <Clock class="w-4 h-4 text-gold-antique shrink-0 mt-0.5" />
+                <span>{siteConfig.timings}</span>
+              </p>
+            )}
+          </div>
+        )}
+
+        {hasSocials && (
+          <div class="flex items-center gap-3 pt-2">
+            {siteConfig.instagramUrl && (
+              <a href={siteConfig.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="p-2 border border-gold-antique/35 rounded-sm text-gold-champagne hover:bg-gold-antique hover:text-obsidian transition-colors">
+                <Instagram class="w-4 h-4" />
+              </a>
+            )}
+            {siteConfig.facebookUrl && (
+              <a href={siteConfig.facebookUrl} target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="p-2 border border-gold-antique/35 rounded-sm text-gold-champagne hover:bg-gold-antique hover:text-obsidian transition-colors">
+                <Facebook class="w-4 h-4" />
+              </a>
+            )}
+            {siteConfig.youtubeUrl && (
+              <a href={siteConfig.youtubeUrl} target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="p-2 border border-gold-antique/35 rounded-sm text-gold-champagne hover:bg-gold-antique hover:text-obsidian transition-colors">
+                <Youtube class="w-4 h-4" />
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+
+      <!-- Collections Links -->
+      <div>
+        <h3 class="text-xs uppercase tracking-[0.2em] text-gold-antique font-sans font-semibold mb-4">
+          Collections
+        </h3>
+        <ul class="space-y-2.5 text-sm text-crisp-white/80">
+          <li><a href="/collections" class="hover:text-gold-champagne transition-colors">All Collections</a></li>
+          <li><a href="/collections/bridal" class="hover:text-gold-champagne transition-colors">The Bridal Couture</a></li>
+          <li><a href="/collections/gold" class="hover:text-gold-champagne transition-colors">Gold Collection</a></li>
+          <li><a href="/collections/diamond" class="hover:text-gold-champagne transition-colors">Diamond Collection</a></li>
+          <li><a href="/collections/kundan-polki" class="hover:text-gold-champagne transition-colors">Kundan &amp; Polki</a></li>
+          <li><a href="/collections/silver" class="hover:text-gold-champagne transition-colors">Silver Collection</a></li>
+        </ul>
+      </div>
+
+      <!-- Explore Links -->
+      <div>
+        <h3 class="text-xs uppercase tracking-[0.2em] text-gold-antique font-sans font-semibold mb-4">
+          Explore
+        </h3>
+        <ul class="space-y-2.5 text-sm text-crisp-white/80">
+          <li><a href="/" class="hover:text-gold-champagne transition-colors">Home</a></li>
+          <li><a href="/about" class="hover:text-gold-champagne transition-colors">About Us</a></li>
+          <li><a href="/gallery" class="hover:text-gold-champagne transition-colors">Gallery</a></li>
+          <li><a href="/rate" class="hover:text-gold-champagne transition-colors">Gold / Silver Rate</a></li>
+          <li><a href="/offers" class="hover:text-gold-champagne transition-colors">Offers</a></li>
+          <li><a href="/reviews" class="hover:text-gold-champagne transition-colors">Client Reviews</a></li>
+        </ul>
+      </div>
+
+      <!-- Client Services -->
+      <div>
+        <h3 class="text-xs uppercase tracking-[0.2em] text-gold-antique font-sans font-semibold mb-4">
+          Client Services
+        </h3>
+        <ul class="space-y-2.5 text-sm text-crisp-white/80">
+          <li><a href="/visit-us" class="hover:text-gold-champagne transition-colors">Visit Us &amp; Book Viewing</a></li>
+          <li><a href="/enquiry" class="hover:text-gold-champagne transition-colors">Design Enquiry</a></li>
+          <li><a href="/contact" class="hover:text-gold-champagne transition-colors">Contact Us</a></li>
+          <li><a href="/wishlist" class="hover:text-gold-champagne transition-colors">Saved Wishlist</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-12 pt-6 border-t border-gold-antique/20 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-sand-muted">
+      <p>&copy; {new Date().getFullYear()} {siteConfig.brandName}. All rights reserved.</p>
+      <p class="tracking-[0.08em] uppercase">Curated Fine Jewellery &amp; Bridal Couture</p>
+    </div>
+  </div>
+</footer>

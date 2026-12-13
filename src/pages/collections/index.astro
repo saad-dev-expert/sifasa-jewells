@@ -1,0 +1,76 @@
+---
+import { MessageCircle } from 'lucide-astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GoldDivider from '../../components/GoldDivider.astro';
+import ImagePlaceholder from '../../components/ImagePlaceholder.astro';
+import { COLLECTIONS, getCollectionEnquiryUrl } from '../../utils/site';
+---
+
+<BaseLayout
+  title="Collections"
+  description="Explore curated jewellery collections at Sifasa Jewells: Bridal Couture, Gold, Diamond, Kundan & Polki, and Silver."
+>
+  <section class="bg-emerald-royal text-crisp-white py-16 sm:py-20 border-b border-gold-antique/30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+      <p class="text-xs uppercase tracking-[0.24em] text-gold-antique">Sifasa Jewells</p>
+      <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-medium tracking-wide text-gold-champagne">
+        Curated Collections
+      </h1>
+      <p class="mt-3 text-sm sm:text-base text-sand-muted max-w-xl mx-auto">
+        Browse our signature categories or message us on WhatsApp for bespoke design previews.
+      </p>
+      <GoldDivider className="mt-6" />
+    </div>
+  </section>
+
+  <section class="py-16 sm:py-24 bg-ivory-silk">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {COLLECTIONS.map((col) => (
+          <div class="bg-crisp-white border border-gold-antique/35 rounded-sm overflow-hidden flex flex-col justify-between shadow-xs hover:border-gold-antique transition-colors">
+            <div>
+              <a href={`/collections/${col.slug}`} class="block">
+                <ImagePlaceholder
+                  label={col.placeholderLabel}
+                  aspect="4/5"
+                  variant={col.slug === 'diamond' ? 'dark' : col.slug === 'bridal' ? 'emerald' : 'light'}
+                  className="border-0 border-b border-gold-antique/25 rounded-none"
+                />
+              </a>
+              <div class="p-6 space-y-2">
+                <p class="text-[11px] uppercase tracking-[0.18em] text-gold-antique font-medium">
+                  {col.tagline}
+                </p>
+                <h2 class="font-serif text-2xl font-semibold text-emerald-royal">
+                  <a href={`/collections/${col.slug}`} class="hover:text-gold-antique transition-colors">
+                    {col.name}
+                  </a>
+                </h2>
+                <p class="text-sm text-ink-dark/75 leading-relaxed">{col.description}</p>
+              </div>
+            </div>
+
+            <div class="px-6 pb-6 pt-2 flex flex-col sm:flex-row gap-2.5">
+              <a
+                href={`/collections/${col.slug}`}
+                class="flex-1 inline-flex items-center justify-center bg-emerald-royal hover:bg-obsidian text-gold-champagne text-xs uppercase tracking-[0.15em] font-medium px-4 py-2.5 rounded-sm transition-colors"
+              >
+                Explore Collection →
+              </a>
+              <a
+                href={getCollectionEnquiryUrl(col.name)}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-1.5 border border-gold-antique text-emerald-royal hover:bg-gold-antique/10 text-xs uppercase tracking-[0.14em] font-medium px-3.5 py-2.5 rounded-sm transition-colors"
+                title={`Enquire ${col.name} on WhatsApp`}
+              >
+                <MessageCircle class="w-3.5 h-3.5" />
+                <span>WhatsApp</span>
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

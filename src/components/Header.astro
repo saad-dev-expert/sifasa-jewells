@@ -1,0 +1,206 @@
+---
+import { Heart, Menu, X, Phone } from 'lucide-astro';
+import { siteConfig, rates, hasLiveRates, getRateEnquiryUrl } from '../utils/site';
+
+const showLive = hasLiveRates();
+const rateWaUrl = getRateEnquiryUrl();
+
+const navLinks = [
+  { href: '/', label: 'Home', key: 'nav_home' },
+  { href: '/collections', label: 'Collections', key: 'nav_collections' },
+  { href: '/collections/bridal', label: 'Bridal Couture', key: 'nav_bridal' },
+  { href: '/rate', label: 'Gold Rate', key: 'nav_rate' },
+  { href: '/about', label: 'About Us', key: 'nav_about' },
+  { href: '/contact', label: 'Contact', key: 'nav_contact' },
+];
+---
+
+<header class="sticky top-0 z-40 w-full shadow-md">
+  <!-- Top Gold Live Rate Ticker Strip -->
+  <div class="bg-gold-antique text-obsidian text-[11px] sm:text-xs font-medium tracking-[0.08em] py-2 px-3 border-b border-gold-champagne/40">
+    <div class="max-w-7xl mx-auto flex items-center justify-center text-center gap-2 flex-wrap">
+      {showLive ? (
+        <a href="/rate" class="hover:underline flex items-center gap-3 flex-wrap justify-center">
+          {rates.gold24k && <span>24K Gold: <strong>{rates.gold24k}</strong></span>}
+          {rates.gold22k && <span>22K Gold: <strong>{rates.gold22k}</strong></span>}
+          {rates.silver && <span>Silver: <strong>{rates.silver}</strong></span>}
+          {rates.lastUpdated && <span class="opacity-80">({rates.lastUpdated})</span>}
+        </a>
+      ) : (
+        <a
+          href={rateWaUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hover:underline flex items-center justify-center gap-1.5"
+          data-i18n="ticker_fallback"
+        >
+          Aaj ke rate ke liye WhatsApp karein • Call / WhatsApp: +91 {siteConfig.phone}
+        </a>
+      )}
+    </div>
+  </div>
+
+  <!-- Main Sticky Navigation Bar -->
+  <div class="bg-emerald-royal text-crisp-white border-b border-gold-antique/25">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <!-- Left: Logo Slot + Serif Wordmark -->
+      <a href="/" class="flex items-center gap-2.5 group shrink-0" aria-label={siteConfig.brandName}>
+        <!-- Reserved slot for future SVG/PNG logo -->
+        <span
+          class="w-7 h-7 sm:w-8 sm:h-8 border border-gold-antique/60 rounded-sm flex items-center justify-center text-gold-antique font-serif text-sm sm:text-base font-semibold group-hover:border-gold-champagne transition-colors"
+          aria-hidden="true"
+        >
+          S
+        </span>
+        <span class="font-serif text-lg sm:text-2xl tracking-[0.14em] uppercase text-gold-champagne group-hover:text-gold-antique transition-colors font-semibold">
+          {siteConfig.brandName}
+        </span>
+      </a>
+
+      <!-- Center: Desktop Nav Links -->
+      <nav class="hidden lg:flex items-center gap-7" aria-label="Main Navigation">
+        {navLinks.map((link) => (
+          <a
+            href={link.href}
+            data-i18n={link.key}
+            class="text-xs uppercase tracking-[0.16em] text-crisp-white/90 hover:text-gold-champagne transition-colors py-1 border-b border-transparent hover:border-gold-antique"
+          >
+            {link.label}
+          </a>
+        ))}
+      </nav>
+
+      <!-- Right: Language Toggle, Wishlist, Book a Visit, Mobile Menu Trigger -->
+      <div class="flex items-center gap-2.5 sm:gap-4 shrink-0">
+        <!-- EN | हिन्दी Toggle -->
+        <button
+          type="button"
+          id="lang-toggle-btn"
+          class="hidden sm:inline-flex items-center gap-1 text-[11px] tracking-[0.12em] uppercase border border-gold-antique/45 rounded-sm px-2.5 py-1.5 text-gold-champagne hover:bg-gold-antique/15 transition-colors cursor-pointer"
+          aria-label="Switch Language"
+        >
+          <span data-lang-label="en" class="font-semibold">EN</span>
+          <span class="opacity-50">|</span>
+          <span data-lang-label="hi">हिन्दी</span>
+        </button>
+
+        <!-- Wishlist Icon + Live Count Badge -->
+        <a
+          href="/wishlist"
+          class="relative p-2 text-crisp-white/90 hover:text-gold-champagne transition-colors"
+          aria-label="Saved Designs Wishlist"
+        >
+          <Heart class="w-5 h-5" />
+          <span
+            id="wishlist-count-badge"
+            class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-gold-antique text-obsidian text-[10px] font-bold flex items-center justify-center"
+          >
+            0
+          </span>
+        </a>
+
+        <!-- Book a Visit CTA -->
+        <a
+          href="/visit-us"
+          data-i18n="btn_book_visit"
+          class="hidden md:inline-flex items-center justify-center bg-gold-antique hover:bg-gold-champagne text-obsidian text-[11px] font-semibold uppercase tracking-[0.16em] px-4 py-2.5 rounded-sm transition-colors"
+        >
+          BOOK A VISIT
+        </a>
+
+        <!-- Mobile Menu Button -->
+        <button
+          type="button"
+          id="mobile-menu-open"
+          class="lg:hidden p-2 text-gold-champagne hover:text-crisp-white transition-colors cursor-pointer"
+          aria-label="Open Navigation Menu"
+          aria-expanded="false"
+        >
+          <Menu class="w-6 h-6" />
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Slide-Out Drawer -->
+  <div
+    id="mobile-drawer-backdrop"
+    class="fixed inset-0 z-50 bg-obsidian/70 backdrop-blur-xs hidden opacity-0 transition-opacity duration-300"
+    aria-hidden="true"
+  ></div>
+  <aside
+    id="mobile-drawer"
+    class="fixed top-0 right-0 z-50 h-full w-72 max-w-[85vw] bg-emerald-royal border-l border-gold-antique/35 text-crisp-white transform translate-x-full transition-transform duration-300 ease-out flex flex-col justify-between p-6"
+    aria-label="Mobile Navigation"
+  >
+    <div>
+      <div class="flex items-center justify-between pb-5 border-b border-gold-antique/25">
+        <span class="font-serif text-lg tracking-[0.14em] uppercase text-gold-champagne">
+          {siteConfig.brandName}
+        </span>
+        <button
+          type="button"
+          id="mobile-menu-close"
+          class="p-1.5 text-sand-muted hover:text-crisp-white cursor-pointer"
+          aria-label="Close Navigation Menu"
+        >
+          <X class="w-5 h-5" />
+        </button>
+      </div>
+
+      <nav class="mt-6 flex flex-col gap-3">
+        {navLinks.map((link) => (
+          <a
+            href={link.href}
+            data-i18n={link.key}
+            class="text-sm uppercase tracking-[0.16em] py-2.5 border-b border-gold-antique/15 text-crisp-white/90 hover:text-gold-champagne transition-colors"
+          >
+            {link.label}
+          </a>
+        ))}
+        <a
+          href="/gallery"
+          class="text-sm uppercase tracking-[0.16em] py-2.5 border-b border-gold-antique/15 text-crisp-white/90 hover:text-gold-champagne transition-colors"
+        >
+          Gallery
+        </a>
+        <a
+          href="/enquiry"
+          class="text-sm uppercase tracking-[0.16em] py-2.5 border-b border-gold-antique/15 text-crisp-white/90 hover:text-gold-champagne transition-colors"
+        >
+          Enquiry
+        </a>
+      </nav>
+
+      <div class="mt-6 flex items-center justify-between">
+        <span class="text-xs uppercase tracking-[0.14em] text-sand-muted">Language</span>
+        <button
+          type="button"
+          id="mobile-lang-toggle"
+          class="inline-flex items-center gap-1.5 text-xs tracking-[0.12em] uppercase border border-gold-antique/45 rounded-sm px-3 py-1.5 text-gold-champagne cursor-pointer"
+        >
+          <span data-lang-label="en">EN</span>
+          <span class="opacity-50">|</span>
+          <span data-lang-label="hi">हिन्दी</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="pt-6 border-t border-gold-antique/25 space-y-3">
+      <a
+        href="/visit-us"
+        data-i18n="btn_book_visit"
+        class="w-full inline-flex items-center justify-center bg-gold-antique hover:bg-gold-champagne text-obsidian text-xs font-semibold uppercase tracking-[0.16em] px-4 py-3 rounded-sm transition-colors"
+      >
+        BOOK A VISIT
+      </a>
+      <a
+        href={`tel:+91${siteConfig.phone}`}
+        class="w-full inline-flex items-center justify-center gap-2 border border-gold-antique/50 text-gold-champagne text-xs uppercase tracking-[0.14em] px-4 py-2.5 rounded-sm hover:bg-gold-antique/10 transition-colors"
+      >
+        <Phone class="w-3.5 h-3.5" />
+        <span>+91 {siteConfig.phone}</span>
+      </a>
+    </div>
+  </aside>
+</header>
