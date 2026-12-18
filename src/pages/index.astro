@@ -22,18 +22,19 @@ const bridalWaUrl = getAppointmentUrl('Guest', 'Preferred Date');
 <BaseLayout title="Home" bodyClass="bg-ivory-silk text-ink-dark">
   <!-- 1. Full-Width Deep Emerald Hero -->
   <section class="relative bg-emerald-royal text-crisp-white overflow-hidden">
-    <!-- Subtle Gold Mandala / Filigree Watermark SVG -->
+    <!-- Subtle Gold Mandala / Filigree Watermark SVG (Draws on scroll) -->
     <svg
-      class="pointer-events-none absolute -top-24 -right-24 w-[520px] h-[520px] text-gold-antique opacity-[0.07]"
+      class="pointer-events-none absolute -top-24 -right-24 w-[520px] h-[520px] text-gold-antique opacity-[0.14]"
       viewBox="0 0 200 200"
       fill="none"
       aria-hidden="true"
+      data-svg-draw-group
     >
-      <circle cx="100" cy="100" r="90" stroke="currentColor" stroke-width="0.6" />
-      <circle cx="100" cy="100" r="70" stroke="currentColor" stroke-width="0.5" stroke-dasharray="3 3" />
-      <circle cx="100" cy="100" r="50" stroke="currentColor" stroke-width="0.6" />
-      <polygon points="100,12 122,78 188,100 122,122 100,188 78,122 12,100 78,78" stroke="currentColor" stroke-width="0.5" />
-      <polygon points="100,28 116,84 172,100 116,116 100,172 84,116 28,100 84,84" stroke="currentColor" stroke-width="0.4" />
+      <circle cx="100" cy="100" r="90" stroke="#C5A059" stroke-width="0.7" data-svg-draw />
+      <circle cx="100" cy="100" r="70" stroke="#D4AF37" stroke-width="0.6" stroke-dasharray="3 3" data-svg-draw />
+      <circle cx="100" cy="100" r="50" stroke="#C5A059" stroke-width="0.7" data-svg-draw />
+      <polygon points="100,12 122,78 188,100 122,122 100,188 78,122 12,100 78,78" stroke="#D4AF37" stroke-width="0.6" data-svg-draw />
+      <polygon points="100,28 116,84 172,100 116,116 100,172 84,116 28,100 84,84" stroke="#C5A059" stroke-width="0.5" data-svg-draw />
     </svg>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 relative z-10">
@@ -81,12 +82,14 @@ const bridalWaUrl = getAppointmentUrl('Guest', 'Preferred Date');
           </div>
         </div>
 
-        <div class="lg:col-span-6">
-          <ImagePlaceholder
-            label="[Image: Sifasa Jewells Signature Showcase — Owner Photo Pending]"
-            aspect="16/9"
-            variant="dark"
-          />
+        <div class="lg:col-span-6 overflow-hidden rounded-sm">
+          <div data-hero-expand class="origin-center will-change-transform">
+            <ImagePlaceholder
+              label="[Image: Sifasa Jewells Signature Showcase — Owner Photo Pending]"
+              aspect="16/9"
+              variant="dark"
+            />
+          </div>
         </div>
       </div>
 
@@ -114,7 +117,8 @@ const bridalWaUrl = getAppointmentUrl('Guest', 'Preferred Date');
         {COLLECTIONS.map((col) => (
           <a
             href={`/collections/${col.slug}`}
-            class="group bg-crisp-white border border-gold-antique/35 hover:border-gold-antique rounded-sm overflow-hidden transition-all duration-300 hover:-translate-y-1 shadow-xs reveal-up flex flex-col justify-between"
+            data-velvet-reveal
+            class="group bg-crisp-white border border-gold-antique/35 hover:border-gold-antique rounded-sm overflow-hidden transition-all duration-300 hover:-translate-y-1 shadow-xs flex flex-col justify-between"
           >
             <div>
               <ImagePlaceholder
@@ -148,7 +152,7 @@ const bridalWaUrl = getAppointmentUrl('Guest', 'Preferred Date');
   <section class="bg-obsidian text-crisp-white py-16 sm:py-24 border-y border-gold-antique/25">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-        <div class="lg:col-span-5 reveal-up">
+        <div class="lg:col-span-5" data-velvet-reveal>
           <ImagePlaceholder
             label="[Image: Bridal Couture Ensemble — Owner Photo Pending]"
             aspect="4/5"

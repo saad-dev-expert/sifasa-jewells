@@ -16,30 +16,6 @@ const navLinks = [
 ---
 
 <header class="sticky top-0 z-40 w-full shadow-md">
-  <!-- Top Gold Live Rate Ticker Strip -->
-  <div class="bg-gold-antique text-obsidian text-[11px] sm:text-xs font-medium tracking-[0.08em] py-2 px-3 border-b border-gold-champagne/40">
-    <div class="max-w-7xl mx-auto flex items-center justify-center text-center gap-2 flex-wrap">
-      {showLive ? (
-        <a href="/rate" class="hover:underline flex items-center gap-3 flex-wrap justify-center">
-          {rates.gold24k && <span>24K Gold: <strong>{rates.gold24k}</strong></span>}
-          {rates.gold22k && <span>22K Gold: <strong>{rates.gold22k}</strong></span>}
-          {rates.silver && <span>Silver: <strong>{rates.silver}</strong></span>}
-          {rates.lastUpdated && <span class="opacity-80">({rates.lastUpdated})</span>}
-        </a>
-      ) : (
-        <a
-          href={rateWaUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="hover:underline flex items-center justify-center gap-1.5"
-          data-i18n="ticker_fallback"
-        >
-          Aaj ke rate ke liye WhatsApp karein • Call / WhatsApp: +91 {siteConfig.phone}
-        </a>
-      )}
-    </div>
-  </div>
-
   <!-- Main Sticky Navigation Bar -->
   <div class="bg-emerald-royal text-crisp-white border-b border-gold-antique/25">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
@@ -119,6 +95,30 @@ const navLinks = [
           <Menu class="w-6 h-6" />
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Subtle Live Rate Ticker Strip Below Header -->
+  <div class="bg-obsidian/95 text-gold-antique text-[11px] sm:text-xs font-medium tracking-[0.1em] py-1.5 px-3 border-b border-gold-antique/30">
+    <div class="max-w-7xl mx-auto flex items-center justify-center text-center gap-2 flex-wrap">
+      {showLive ? (
+        <a href="/rate" class="hover:text-gold-champagne transition-colors flex items-center gap-3 flex-wrap justify-center">
+          {rates.gold24k && <span>24K Gold: <strong class="text-gold-champagne">{rates.gold24k}</strong></span>}
+          {rates.gold22k && <span>22K Gold: <strong class="text-gold-champagne">{rates.gold22k}</strong></span>}
+          {rates.silver && <span>Silver: <strong class="text-gold-champagne">{rates.silver}</strong></span>}
+          {rates.lastUpdated && <span class="opacity-75">({rates.lastUpdated})</span>}
+        </a>
+      ) : (
+        <a
+          href={rateWaUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hover:text-gold-champagne transition-colors flex items-center justify-center gap-1.5"
+          data-i18n="ticker_fallback"
+        >
+          Aaj ke rate ke liye WhatsApp karein • Call / WhatsApp: +91 {siteConfig.phone}
+        </a>
+      )}
     </div>
   </div>
 

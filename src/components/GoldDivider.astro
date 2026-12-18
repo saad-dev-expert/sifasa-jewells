@@ -6,5 +6,50 @@ const { className = 'my-8' } = Astro.props;
 ---
 
 <div class={`gold-divider ${className}`} aria-hidden="true">
-  <span class="gold-divider-diamond"></span>
+  <svg
+    class="w-full h-7 overflow-visible text-gold-antique"
+    viewBox="0 0 420 28"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    data-svg-draw-group
+  >
+    <!-- Left antique gold hairline -->
+    <path
+      d="M8 14 H188"
+      stroke="#C5A059"
+      stroke-width="1"
+      stroke-linecap="round"
+      data-svg-draw
+    />
+    <!-- Right antique gold hairline -->
+    <path
+      d="M412 14 H232"
+      stroke="#C5A059"
+      stroke-width="1"
+      stroke-linecap="round"
+      data-svg-draw
+    />
+    <!-- Left filigree scroll -->
+    <path
+      d="M174 14 C178 9, 184 9, 188 14 C184 19, 178 19, 174 14 Z"
+      stroke="#D4AF37"
+      stroke-width="0.9"
+      data-svg-draw
+    />
+    <!-- Right filigree scroll -->
+    <path
+      d="M246 14 C242 9, 236 9, 232 14 C236 19, 242 19, 246 14 Z"
+      stroke="#D4AF37"
+      stroke-width="0.9"
+      data-svg-draw
+    />
+    <!-- Center diamond accent -->
+    <path
+      d="M210 4 L220 14 L210 24 L200 14 Z"
+      stroke="#D4AF37"
+      stroke-width="1.2"
+      fill="rgba(197, 160, 89, 0.22)"
+      data-svg-draw
+    />
+  </svg>
 </div>

@@ -1,9 +1,20 @@
 ---
-import { MessageCircle } from 'lucide-astro';
+import { MessageCircle, Search, X } from 'lucide-astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import GoldDivider from '../../components/GoldDivider.astro';
 import ImagePlaceholder from '../../components/ImagePlaceholder.astro';
-import { COLLECTIONS, getCollectionEnquiryUrl } from '../../utils/site';
+import ProductCard from '../../components/ProductCard.astro';
+import LightboxAndSizeGuide from '../../components/LightboxAndSizeGuide.astro';
+import { COLLECTIONS, products, getCollectionEnquiryUrl } from '../../utils/site';
+
+const categoryPills = [
+  { slug: 'all', label: 'All' },
+  { slug: 'bridal', label: 'Bridal' },
+  { slug: 'gold', label: 'Gold' },
+  { slug: 'silver', label: 'Silver' },
+  { slug: 'diamond', label: 'Diamond' },
+  { slug: 'kundan-polki', label: 'Kundan-Polki' },
+];
 ---
 
 <BaseLayout
@@ -17,17 +28,21 @@ import { COLLECTIONS, getCollectionEnquiryUrl } from '../../utils/site';
         Curated Collections
       </h1>
       <p class="mt-3 text-sm sm:text-base text-sand-muted max-w-xl mx-auto">
-        Browse our signature categories or message us on WhatsApp for bespoke design previews.
+        Browse our signature categories or filter every design live below without reloading.
       </p>
       <GoldDivider className="mt-6" />
     </div>
   </section>
 
-  <section class="py-16 sm:py-24 bg-ivory-silk">
+  <!-- Curated Category Cards -->
+  <section class="py-14 sm:py-20 bg-ivory-silk">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         {COLLECTIONS.map((col) => (
-          <div class="bg-crisp-white border border-gold-antique/35 rounded-sm overflow-hidden flex flex-col justify-between shadow-xs hover:border-gold-antique transition-colors">
+          <div
+            data-velvet-reveal
+            class="bg-crisp-white border border-gold-antique/35 rounded-sm overflow-hidden flex flex-col justify-between shadow-xs hover:border-gold-antique transition-colors"
+          >
             <div>
               <a href={`/collections/${col.slug}`} class="block">
                 <ImagePlaceholder
@@ -73,4 +88,138 @@ import { COLLECTIONS, getCollectionEnquiryUrl } from '../../utils/site';
       </div>
     </div>
   </section>
+
+  <!-- Live Filterable Design Showcase (Category Pills + Live Search) -->
+  <section class="py-14 sm:py-20 bg-crisp-white border-t border-gold-antique/25">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10 reveal-up">
+        <p class="text-xs uppercase tracking-[0.22em] text-gold-antique">Interactive Catalogue</p>
+        <h2 class="mt-1.5 font-serif text-3xl sm:text-4xl text-emerald-royal font-medium">
+          Explore All Designs
+        </h2>
+        <GoldDivider className="mt-4" />
+      </div>
+
+      <!-- Category Filter Pills + Live Search Bar -->
+      <div class="bg-ivory-silk border border-gold-antique/35 rounded-sm p-5 sm:p-6 mb-10 space-y-5">
+        <div class="flex flex-wrap items-center justify-center gap-2.5" role="group" aria-label="Category Filter Pills">
+          {categoryPills.map((pill) => (
+            <button
+              type="button"
+              data-hub-pill={pill.slug}
+              class={`px-4 py-2 rounded-full text-xs uppercase tracking-[0.14em] font-medium border transition-colors cursor-pointer ${
+                pill.slug === 'all'
+                  ? 'bg-emerald-royal text-gold-champagne border-emerald-royal'
+                  : 'bg-crisp-white text-ink-dark border-gold-antique/45 hover:border-gold-antique'
+              }`}
+            >
+              {pill.label}
+            </button>
+          ))}
+        </div>
+
+        <div class="max-w-xl mx-auto flex items-center gap-2.5">
+          <div class="relative flex-1">
+            <Search class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gold-antique pointer-events-none" />
+            <input
+              type="text"
+              id="hub-live-search"
+              placeholder="Search by design name, code (SJ-B-101), or metal..."
+              class="w-full pl-10 pr-4 py-2.5 text-sm bg-crisp-white border border-gold-antique/45 rounded-sm outline-none focus:border-gold-antique"
+            />
+          </div>
+          <button
+            type="button"
+            id="hub-clear-btn"
+            class="inline-flex items-center gap-1 border border-gold-antique/45 px-3.5 py-2.5 rounded-sm text-xs uppercase tracking-[0.12em] text-ink-dark/80 hover:border-gold-antique cursor-pointer"
+          >
+            <X class="w-3.5 h-3.5" />
+            <span>Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Product Grid -->
+      <div id="hub-product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+        {products.map((product) => (
+          <div data-velvet-reveal data-hub-card-wrap data-collection={product.collection}>
+            <ProductCard product={product} theme="light" />
+          </div>
+        ))}
+      </div>
+
+      <div id="hub-empty-state" class="hidden text-center py-12 border border-gold-antique/30 rounded-sm mt-6">
+        <p class="font-serif text-2xl text-emerald-royal">No matching designs found</p>
+        <p class="mt-1.5 text-sm text-ink-dark/70">Try another category pill or search keyword.</p>
+      </div>
+    </div>
+  </section>
+
+  <LightboxAndSizeGuide />
 </BaseLayout>
+
+<script is:inline>
+  (function () {
+    const pills = Array.from(document.querySelectorAll('[data-hub-pill]'));
+    const searchInput = document.getElementById('hub-live-search');
+    const clearBtn = document.getElementById('hub-clear-btn');
+    const wraps = Array.from(document.querySelectorAll('[data-hub-card-wrap]'));
+    const emptyEl = document.getElementById('hub-empty-state');
+
+    let activeCat = 'all';
+
+    function renderFilter() {
+      const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+      let visible = 0;
+
+      wraps.forEach((wrap) => {
+        const cat = wrap.getAttribute('data-collection') || '';
+        const card = wrap.querySelector('[data-product-card]');
+        const name = (card?.getAttribute('data-name') || '').toLowerCase();
+        const code = (card?.getAttribute('data-code') || '').toLowerCase();
+        const metal = (card?.getAttribute('data-metal') || '').toLowerCase();
+        const desc = (card?.getAttribute('data-description') || '').toLowerCase();
+
+        const catOk = activeCat === 'all' || cat === activeCat;
+        const searchOk = !q || name.includes(q) || code.includes(q) || metal.includes(q) || desc.includes(q);
+
+        if (catOk && searchOk) {
+          wrap.classList.remove('hidden');
+          visible++;
+        } else {
+          wrap.classList.add('hidden');
+        }
+      });
+
+      if (emptyEl) {
+        if (visible === 0) emptyEl.classList.remove('hidden');
+        else emptyEl.classList.add('hidden');
+      }
+    }
+
+    pills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        activeCat = pill.getAttribute('data-hub-pill') || 'all';
+        pills.forEach((p) => {
+          const isCurrent = p === pill;
+          if (isCurrent) {
+            p.classList.add('bg-emerald-royal', 'text-gold-champagne', 'border-emerald-royal');
+            p.classList.remove('bg-crisp-white', 'text-ink-dark', 'border-gold-antique/45');
+          } else {
+            p.classList.remove('bg-emerald-royal', 'text-gold-champagne', 'border-emerald-royal');
+            p.classList.add('bg-crisp-white', 'text-ink-dark', 'border-gold-antique/45');
+          }
+        });
+        renderFilter();
+      });
+    });
+
+    searchInput?.addEventListener('input', renderFilter);
+
+    clearBtn?.addEventListener('click', () => {
+      if (searchInput) searchInput.value = '';
+      const allPill = pills.find((p) => p.getAttribute('data-hub-pill') === 'all');
+      allPill?.click();
+    });
+  })();
+</script>

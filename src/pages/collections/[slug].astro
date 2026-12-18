@@ -17,6 +17,15 @@ export function getStaticPaths() {
 const { collectionMeta } = Astro.props;
 const collectionProducts = products.filter((p) => p.collection === collectionMeta.slug);
 
+const categoryNavPills = [
+  { href: '/collections', label: 'All', slug: 'all' },
+  { href: '/collections/bridal', label: 'Bridal', slug: 'bridal' },
+  { href: '/collections/gold', label: 'Gold', slug: 'gold' },
+  { href: '/collections/silver', label: 'Silver', slug: 'silver' },
+  { href: '/collections/diamond', label: 'Diamond', slug: 'diamond' },
+  { href: '/collections/kundan-polki', label: 'Kundan-Polki', slug: 'kundan-polki' },
+];
+
 const isDiamond = collectionMeta.slug === 'diamond';
 const isBridal = collectionMeta.slug === 'bridal';
 const isDarkTheme = isDiamond || isBridal;
@@ -190,10 +199,33 @@ const searchInputClass = isDarkTheme
         </div>
       </div>
 
+      <!-- Category Quick-Switch Pills -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5 mb-8">
+        {categoryNavPills.map((pill) => {
+          const isActive = pill.slug === collectionMeta.slug;
+          return (
+            <a
+              href={pill.href}
+              class={`px-4 py-2 rounded-full text-xs uppercase tracking-[0.14em] font-medium border transition-colors ${
+                isActive
+                  ? 'bg-gold-antique text-obsidian border-gold-antique font-semibold'
+                  : isDarkTheme
+                    ? 'bg-obsidian/60 text-sand-muted border-gold-antique/35 hover:border-gold-champagne hover:text-gold-champagne'
+                    : 'bg-crisp-white text-ink-dark border-gold-antique/40 hover:border-gold-antique'
+              }`}
+            >
+              {pill.label}
+            </a>
+          );
+        })}
+      </div>
+
       <!-- Product Grid -->
       <div id="collection-product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
         {collectionProducts.map((product) => (
-          <ProductCard product={product} theme={collectionMeta.theme} />
+          <div data-velvet-reveal>
+            <ProductCard product={product} theme={collectionMeta.theme} />
+          </div>
         ))}
       </div>
 
