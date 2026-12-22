@@ -398,5 +398,33 @@ const searchInputClass = isDarkTheme
 
     clearBtn?.addEventListener('click', clearAll);
     emptyClearBtn?.addEventListener('click', clearAll);
+
+    window.addEventListener('sifasa-products-loaded', () => {
+      cards.length = 0;
+      cards.push(...Array.from(document.querySelectorAll('[data-product-card]')));
+      applyFilters();
+    });
   })();
+</script>
+
+<script define:vars={{ slug: collectionMeta.slug, theme: collectionMeta.theme, waNumber: '918829970344' }}>
+  // Pass Astro props to dataset for module script
+  document.documentElement.dataset.sjCollectionSlug = slug;
+  document.documentElement.dataset.sjCollectionTheme = theme;
+  document.documentElement.dataset.sjWaNumber = waNumber;
+</script>
+<script>
+  import { mountLiveSupabaseProducts } from '../../scripts/liveProducts';
+
+  const slug = document.documentElement.dataset.sjCollectionSlug || '';
+  const theme = (document.documentElement.dataset.sjCollectionTheme || 'light') as 'light' | 'dark' | 'emerald';
+  const waNumber = document.documentElement.dataset.sjWaNumber || '918829970344';
+
+  mountLiveSupabaseProducts({
+    gridId: 'collection-product-grid',
+    slug,
+    theme,
+    waNumber,
+    onLoaded: () => window.dispatchEvent(new CustomEvent('sifasa-products-loaded')),
+  });
 </script>

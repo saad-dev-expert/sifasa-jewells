@@ -221,5 +221,23 @@ const categoryPills = [
       const allPill = pills.find((p) => p.getAttribute('data-hub-pill') === 'all');
       allPill?.click();
     });
+
+    window.addEventListener('sifasa-products-loaded', () => {
+      wraps.length = 0;
+      wraps.push(...Array.from(document.querySelectorAll('[data-hub-card-wrap]')));
+      renderFilter();
+    });
   })();
+</script>
+
+<script>
+  import { mountLiveSupabaseProducts } from '../../scripts/liveProducts';
+  import { siteConfig } from '../../utils/site';
+
+  mountLiveSupabaseProducts({
+    gridId: 'hub-product-grid',
+    theme: 'light',
+    waNumber: siteConfig.whatsappNumber,
+    onLoaded: () => window.dispatchEvent(new CustomEvent('sifasa-products-loaded')),
+  });
 </script>

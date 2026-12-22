@@ -14,6 +14,7 @@ export interface ProductItem {
   weight: string;
   price: string;
   description: string;
+  image_url?: string;
 }
 
 interface Props {
@@ -28,10 +29,10 @@ const cardClass = isDark
   : 'bg-crisp-white border-gold-antique/35 text-ink-dark shadow-xs';
 const mutedClass = isDark ? 'text-sand-muted' : 'text-ink-dark/70';
 
-const enquiryUrl = getDesignEnquiryUrl(product.name, product.code);
-const shareText = `Dekhiye Sifasa Jewells ka yeh design: ${product.name} (${product.code}) — ${product.metal} ${product.purity}`;
+const enquiryUrl = getDesignEnquiryUrl(product.name, product.code || product.id.slice(0, 8));
+const shareText = `Dekhiye Sifasa Jewells ka yeh design: ${product.name}${product.code ? ` (${product.code})` : ''}`;
 const shareUrl = buildWhatsAppUrl(shareText);
-const placeholderLabel = `[Image: ${product.name} (${product.code}) — Owner Photo Pending]`;
+const placeholderLabel = `[Image: ${product.name}${product.code ? ` (${product.code})` : ''} — Owner Photo Pending]`;
 ---
 
 <article
@@ -55,17 +56,29 @@ const placeholderLabel = `[Image: ${product.name} (${product.code}) — Owner Ph
         type="button"
         class="w-full text-left cursor-pointer block"
         data-lightbox-trigger
-        data-lb-title={`${product.name} (${product.code})`}
-        data-lb-desc={`${product.metal} • ${product.purity} • ${product.weight} — ${product.description}`}
+        data-lb-title={product.code ? `${product.name} (${product.code})` : product.name}
+        data-lb-desc={[product.metal, product.purity, product.weight, product.description].filter(Boolean).join(' • ')}
         data-lb-label={placeholderLabel}
+        data-lb-image={product.image_url || ''}
         aria-label={`Zoom ${product.name}`}
       >
-        <ImagePlaceholder
-          label={placeholderLabel}
-          aspect="4/5"
-          variant={isDark ? 'dark' : 'light'}
-          className="border-0 border-b border-gold-antique/25 rounded-none"
-        />
+        {product.image_url ? (
+          <div class="aspect-[4/5] w-full overflow-hidden border-b border-gold-antique/25 bg-obsidian">
+            <img
+              src={product.image_url}
+              alt={product.name}
+              loading="lazy"
+              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          </div>
+        ) : (
+          <ImagePlaceholder
+            label={placeholderLabel}
+            aspect="4/5"
+            variant={isDark ? 'dark' : 'light'}
+            className="border-0 border-b border-gold-antique/25 rounded-none"
+          />
+        )}
         <span class="absolute bottom-3 right-3 p-2 rounded-full bg-obsidian/75 text-gold-champagne border border-gold-antique/40 opacity-90 group-hover:opacity-100 transition-opacity">
           <Maximize2 class="w-4 h-4" />
         </span>
@@ -83,9 +96,11 @@ const placeholderLabel = `[Image: ${product.name} (${product.code}) — Owner Ph
       </button>
 
       <!-- Design Code Badge -->
-      <span class="absolute top-3 left-3 px-2.5 py-1 bg-obsidian/80 text-gold-champagne text-[10px] tracking-[0.16em] uppercase border border-gold-antique/35 rounded-sm">
-        {product.code}
-      </span>
+      {product.code && (
+        <span class="absolute top-3 left-3 px-2.5 py-1 bg-obsidian/80 text-gold-champagne text-[10px] tracking-[0.16em] uppercase border border-gold-antique/35 rounded-sm">
+          {product.code}
+        </span>
+      )}
     </div>
 
     <!-- Details -->
@@ -96,17 +111,21 @@ const placeholderLabel = `[Image: ${product.name} (${product.code}) — Owner Ph
         </h3>
       </div>
 
-      <p class={`text-xs tracking-[0.06em] uppercase ${mutedClass}`}>
-        {[product.metal, product.purity, product.occasion].filter(Boolean).join(' • ')}
-      </p>
+      {(product.metal || product.purity || product.occasion) && (
+        <p class={`text-xs tracking-[0.06em] uppercase ${mutedClass}`}>
+          {[product.metal, product.purity, product.occasion].filter(Boolean).join(' • ')}
+        </p>
+      )}
 
-      <p class={`text-sm leading-relaxed line-clamp-2 ${mutedClass}`}>
-        {product.description}
-      </p>
+      {product.description && (
+        <p class={`text-sm leading-relaxed line-clamp-2 ${mutedClass}`}>
+          {product.description}
+        </p>
+      )}
 
       <div class="pt-1 flex items-center justify-between text-xs border-t border-gold-antique/20">
         <span class={mutedClass}>
-          {product.weight ? `Approx. ${product.weight}` : 'Custom Weight'}
+          {product.weight ? `Approx. ${product.weight}` : 'Bespoke Craft'}
         </span>
         <span class="font-semibold text-gold-antique tracking-wide uppercase">
           {product.price ? product.price : 'Ask Price'}

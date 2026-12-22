@@ -20,9 +20,12 @@ import { X, Printer, Image as ImageIcon } from 'lucide-astro';
       <X class="w-5 h-5" />
     </button>
 
-    <div class="aspect-[4/3] w-full bg-obsidian border border-gold-antique/40 rounded-sm flex flex-col items-center justify-center p-6 text-center mb-5 luxury-corner-frame">
-      <ImageIcon class="w-10 h-10 text-gold-antique mb-3" />
-      <p id="lb-modal-label" class="text-xs sm:text-sm uppercase tracking-[0.14em] text-sand-muted max-w-md"></p>
+    <div class="aspect-[4/3] w-full bg-obsidian border border-gold-antique/40 rounded-sm flex flex-col items-center justify-center overflow-hidden text-center mb-5 luxury-corner-frame">
+      <img id="lb-modal-img" src="" alt="" class="hidden w-full h-full object-contain" />
+      <div id="lb-modal-placeholder" class="p-6 flex flex-col items-center justify-center">
+        <ImageIcon class="w-10 h-10 text-gold-antique mb-3" />
+        <p id="lb-modal-label" class="text-xs sm:text-sm uppercase tracking-[0.14em] text-sand-muted max-w-md"></p>
+      </div>
     </div>
 
     <h3 id="lb-modal-title" class="font-serif text-2xl text-gold-champagne"></h3>
@@ -97,15 +100,26 @@ import { X, Printer, Image as ImageIcon } from 'lucide-astro';
     const lbTitle = document.getElementById('lb-modal-title');
     const lbDesc = document.getElementById('lb-modal-desc');
     const lbLabel = document.getElementById('lb-modal-label');
+    const lbImg = document.getElementById('lb-modal-img');
+    const lbPlaceholder = document.getElementById('lb-modal-placeholder');
 
     const sgModal = document.getElementById('sj-size-guide-modal');
     const sgClose = document.getElementById('sg-modal-close');
 
-    function openLightbox(title, desc, label) {
+    function openLightbox(title, desc, label, imgUrl) {
       if (!lbModal) return;
       if (lbTitle) lbTitle.textContent = title || '';
       if (lbDesc) lbDesc.textContent = desc || '';
       if (lbLabel) lbLabel.textContent = label || '';
+      if (imgUrl && lbImg && lbPlaceholder) {
+        lbImg.setAttribute('src', imgUrl);
+        lbImg.setAttribute('alt', title || 'Jewellery Preview');
+        lbImg.classList.remove('hidden');
+        lbPlaceholder.classList.add('hidden');
+      } else if (lbImg && lbPlaceholder) {
+        lbImg.classList.add('hidden');
+        lbPlaceholder.classList.remove('hidden');
+      }
       lbModal.classList.remove('hidden');
       lbModal.classList.add('flex');
     }
@@ -134,7 +148,8 @@ import { X, Printer, Image as ImageIcon } from 'lucide-astro';
         const title = lbBtn.getAttribute('data-lb-title') || '';
         const desc = lbBtn.getAttribute('data-lb-desc') || '';
         const label = lbBtn.getAttribute('data-lb-label') || '';
-        openLightbox(title, desc, label);
+        const imgUrl = lbBtn.getAttribute('data-lb-image') || '';
+        openLightbox(title, desc, label, imgUrl);
 
         // Save to Recently Viewed
         const card = lbBtn.closest('[data-product-card]');

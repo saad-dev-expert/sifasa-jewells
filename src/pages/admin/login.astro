@@ -1,0 +1,153 @@
+---
+import { Lock, Mail, ArrowRight, AlertTriangle } from 'lucide-astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GoldDivider from '../../components/GoldDivider.astro';
+import { siteConfig } from '../../utils/site';
+---
+
+<BaseLayout
+  title="Owner Login"
+  description={`Secure owner login for ${siteConfig.brandName} catalogue management.`}
+  bodyClass="bg-emerald-royal text-crisp-white"
+>
+  <section class="min-h-[75vh] flex items-center justify-center py-14 px-4 sm:px-6">
+    <div class="w-full max-w-md bg-obsidian/90 border border-gold-antique/45 rounded-sm p-7 sm:p-10 shadow-2xl luxury-corner-frame">
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 mx-auto rounded-full bg-emerald-royal border border-gold-antique/50 flex items-center justify-center text-gold-champagne">
+          <Lock class="w-5 h-5" />
+        </div>
+        <p class="text-[11px] uppercase tracking-[0.24em] text-gold-antique pt-2">
+          {siteConfig.brandName}
+        </p>
+        <h1 class="font-serif text-3xl sm:text-4xl font-medium text-gold-champagne">
+          Owner Admin Login
+        </h1>
+        <p class="text-xs text-sand-muted">
+          Sign in with your Supabase Auth email &amp; password to manage jewellery designs.
+        </p>
+        <GoldDivider className="mt-4 mb-2" />
+      </div>
+
+      <!-- Missing Env Warning -->
+      <div
+        id="login-env-warning"
+        class="hidden mt-5 p-3.5 rounded-sm bg-amber-950/60 border border-gold-antique/50 text-xs text-gold-champagne flex items-start gap-2.5"
+      >
+        <AlertTriangle class="w-4 h-4 shrink-0 mt-0.5 text-gold-antique" />
+        <span>
+          Supabase is not configured yet. Add <code>PUBLIC_SUPABASE_URL</code> and{' '}
+          <code>PUBLIC_SUPABASE_ANON_KEY</code> to your <code>.env</code> file.
+        </span>
+      </div>
+
+      <!-- Login Error Message -->
+      <div
+        id="login-error-box"
+        class="hidden mt-5 p-3.5 rounded-sm bg-red-950/70 border border-red-400/50 text-xs text-red-200"
+      ></div>
+
+      <form id="admin-login-form" class="mt-6 space-y-5">
+        <div>
+          <label for="login-email" class="block text-[11px] uppercase tracking-[0.16em] text-gold-champagne mb-1.5">
+            Email Address
+          </label>
+          <div class="relative">
+            <Mail class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gold-antique pointer-events-none" />
+            <input
+              id="login-email"
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="owner@sifaasajewells.com"
+              class="w-full pl-10 pr-3.5 py-3 text-sm bg-emerald-royal/50 border border-gold-antique/45 rounded-sm text-crisp-white placeholder:text-sand-muted/60 outline-none focus:border-gold-champagne"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-[11px] uppercase tracking-[0.16em] text-gold-champagne mb-1.5">
+            Password
+          </label>
+          <div class="relative">
+            <Lock class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gold-antique pointer-events-none" />
+            <input
+              id="login-password"
+              name="password"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="••••••••"
+              class="w-full pl-10 pr-3.5 py-3 text-sm bg-emerald-royal/50 border border-gold-antique/45 rounded-sm text-crisp-white placeholder:text-sand-muted/60 outline-none focus:border-gold-champagne"
+            />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          id="login-submit-btn"
+          class="w-full inline-flex items-center justify-center gap-2 bg-gold-antique hover:bg-gold-champagne text-obsidian font-semibold text-xs uppercase tracking-[0.18em] px-6 py-3.5 rounded-sm transition-colors cursor-pointer"
+        >
+          <span>Sign In to Admin Panel</span>
+          <ArrowRight class="w-4 h-4" />
+        </button>
+      </form>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+
+  const envWarning = document.getElementById('login-env-warning');
+  const errorBox = document.getElementById('login-error-box');
+  const form = document.getElementById('admin-login-form') as HTMLFormElement | null;
+  const submitBtn = document.getElementById('login-submit-btn') as HTMLButtonElement | null;
+
+  async function initLogin() {
+    if (!isSupabaseConfigured() || !supabase) {
+      envWarning?.classList.remove('hidden');
+      return;
+    }
+
+    // Redirect immediately if already authenticated
+    const { data } = await supabase.auth.getSession();
+    if (data.session) {
+      window.location.replace('/admin');
+      return;
+    }
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!supabase) return;
+
+      errorBox?.classList.add('hidden');
+      const fd = new FormData(form);
+      const email = String(fd.get('email') || '').trim();
+      const password = String(fd.get('password') || '');
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Signing in...';
+      }
+
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+
+      if (error) {
+        if (errorBox) {
+          errorBox.textContent = error.message;
+          errorBox.classList.remove('hidden');
+        }
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Sign In to Admin Panel';
+        }
+        return;
+      }
+
+      window.location.replace('/admin');
+    });
+  }
+
+  initLogin();
+</script>
