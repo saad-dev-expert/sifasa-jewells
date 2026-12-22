@@ -1,7 +1,11 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL as string | undefined;
-const supabaseAnonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY as string | undefined;
+const supabaseUrl = String(import.meta.env.PUBLIC_SUPABASE_URL ?? '')
+  .trim()
+  .replace(/^["']|["']$/g, '');
+const supabaseAnonKey = String(import.meta.env.PUBLIC_SUPABASE_ANON_KEY ?? '')
+  .trim()
+  .replace(/^["']|["']$/g, '');
 
 export function isSupabaseConfigured(): boolean {
   return Boolean(
@@ -12,7 +16,7 @@ export function isSupabaseConfigured(): boolean {
 }
 
 export const supabase: SupabaseClient | null = isSupabaseConfigured()
-  ? createClient(supabaseUrl!, supabaseAnonKey!)
+  ? createClient(supabaseUrl, supabaseAnonKey)
   : null;
 
 export interface SupabaseProduct {

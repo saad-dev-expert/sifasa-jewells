@@ -46,7 +46,7 @@ import { siteConfig } from '../../utils/site';
         class="hidden mt-5 p-3.5 rounded-sm bg-red-950/70 border border-red-400/50 text-xs text-red-200"
       ></div>
 
-      <form id="admin-login-form" class="mt-6 space-y-5">
+      <form id="admin-login-form" method="post" action="javascript:void(0)" class="mt-6 space-y-5">
         <div>
           <label for="login-email" class="block text-[11px] uppercase tracking-[0.16em] text-gold-champagne mb-1.5">
             Email Address
@@ -104,6 +104,46 @@ import { siteConfig } from '../../utils/site';
   const form = document.getElementById('admin-login-form') as HTMLFormElement | null;
   const submitBtn = document.getElementById('login-submit-btn') as HTMLButtonElement | null;
 
+  // Always attach submit handler immediately so default GET submission never exposes credentials in URL
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorBox?.classList.add('hidden');
+
+    if (!isSupabaseConfigured() || !supabase) {
+      envWarning?.classList.remove('hidden');
+      if (errorBox) {
+        errorBox.textContent = 'Supabase configuration is missing. Please check your environment variables and redeploy.';
+        errorBox.classList.remove('hidden');
+      }
+      return;
+    }
+
+    const fd = new FormData(form);
+    const email = String(fd.get('email') || '').trim();
+    const password = String(fd.get('password') || '');
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Signing in...';
+    }
+
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+
+    if (error) {
+      if (errorBox) {
+        errorBox.textContent = error.message;
+        errorBox.classList.remove('hidden');
+      }
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Sign In to Admin Panel';
+      }
+      return;
+    }
+
+    window.location.replace('/admin');
+  });
+
   async function initLogin() {
     if (!isSupabaseConfigured() || !supabase) {
       envWarning?.classList.remove('hidden');
@@ -114,39 +154,7 @@ import { siteConfig } from '../../utils/site';
     const { data } = await supabase.auth.getSession();
     if (data.session) {
       window.location.replace('/admin');
-      return;
     }
-
-    form?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!supabase) return;
-
-      errorBox?.classList.add('hidden');
-      const fd = new FormData(form);
-      const email = String(fd.get('email') || '').trim();
-      const password = String(fd.get('password') || '');
-
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Signing in...';
-      }
-
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-
-      if (error) {
-        if (errorBox) {
-          errorBox.textContent = error.message;
-          errorBox.classList.remove('hidden');
-        }
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Sign In to Admin Panel';
-        }
-        return;
-      }
-
-      window.location.replace('/admin');
-    });
   }
 
   initLogin();
