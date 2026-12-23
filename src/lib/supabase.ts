@@ -1,18 +1,25 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const supabaseUrl = String(import.meta.env.PUBLIC_SUPABASE_URL ?? '')
-  .trim()
-  .replace(/^["']|["']$/g, '');
-const supabaseAnonKey = String(import.meta.env.PUBLIC_SUPABASE_ANON_KEY ?? '')
-  .trim()
-  .replace(/^["']|["']$/g, '');
+const supabaseUrl =
+  typeof import.meta.env.PUBLIC_SUPABASE_URL === 'string'
+    ? import.meta.env.PUBLIC_SUPABASE_URL.trim().replace(/^["']|["']$/g, '')
+    : '';
+const supabaseAnonKey =
+  typeof import.meta.env.PUBLIC_SUPABASE_ANON_KEY === 'string'
+    ? import.meta.env.PUBLIC_SUPABASE_ANON_KEY.trim().replace(/^["']|["']$/g, '')
+    : '';
+
+if (typeof window !== 'undefined') {
+  console.log('[Sifasa Supabase Check]', {
+    urlDefined: Boolean(supabaseUrl),
+    urlPreview: supabaseUrl ? `${supabaseUrl.slice(0, 18)}...` : '(empty)',
+    keyDefined: Boolean(supabaseAnonKey),
+    keyPrefix: supabaseAnonKey ? `${supabaseAnonKey.slice(0, 6)}...` : '(empty)',
+  });
+}
 
 export function isSupabaseConfigured(): boolean {
-  return Boolean(
-    supabaseUrl &&
-      supabaseAnonKey &&
-      (supabaseUrl.startsWith('https://') || supabaseUrl.startsWith('http://'))
-  );
+  return Boolean(supabaseUrl && supabaseAnonKey);
 }
 
 export const supabase: SupabaseClient | null = isSupabaseConfigured()
